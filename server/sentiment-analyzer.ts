@@ -1,8 +1,12 @@
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+let openai: OpenAI | null = null;
+
+if (process.env.OPENAI_API_KEY) {
+  openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+}
 
 export type SentimentAnalysisResult = {
   sentiment: "positive" | "neutral" | "negative";
@@ -12,6 +16,12 @@ export type SentimentAnalysisResult = {
 };
 
 export async function analyzeFeedback(content: string): Promise<SentimentAnalysisResult> {
+  // If OpenAI is not configured, use fallback analysis
+  if (!openai) {
+    console.log("OpenAI not configured, using fallback sentiment analysis");
+    return simpleAnalysis(content);
+  }
+
   try {
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",

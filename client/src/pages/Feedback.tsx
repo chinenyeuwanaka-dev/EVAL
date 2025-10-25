@@ -46,7 +46,7 @@ export default function FeedbackPage() {
     queryKey: ['/api/feedback'],
   });
 
-  const { data: sources = [] } = useQuery({
+  const { data: sources = [] } = useQuery<any[]>({
     queryKey: ['/api/feedback-sources'],
   });
 
@@ -65,11 +65,7 @@ export default function FeedbackPage() {
 
   const submitMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('/api/feedback', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return await apiRequest('/api/feedback', 'POST', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/feedback'] });
