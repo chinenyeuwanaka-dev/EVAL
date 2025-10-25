@@ -1,0 +1,50 @@
+# models.py
+from datetime import datetime
+from sqlalchemy import (
+    Column, Integer, String, Text, DateTime, Boolean, Float, ForeignKey, JSON, Index
+)
+from sqlalchemy.orm import declarative_base, relationship
+
+Base = declarative_base()
+
+class Source(Base):
+    __tablename__ = "sources"
+    id = Column(Integer, primary_key=True)
+    name = Column(String(64))              # e.g., "webform", "sms", "whatsapp", "social"
+    channel_id = Column(String(128))       # e.g., phone number, bot id
+    active = Column(Boolean, default=True)
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+    id = Column(Integer, primary_key=True)
+    # Pseudonymous handle or hashed contact; avoid PII
+    respondent_hash = Column(String(128), index=True, nullable=True)
+    source_id = Column(Integer, ForeignKey("sources.id"))
+    source = relationship("Source")
+    text = Column(Text, nullable=False)
+    rating = Column(Float, nullable=True)  # optional 1–5
+    postcode = Column(String(16), index=True, nullable=True)
+    region = Column(String(64), index=True, nullable=True)
+    demographic = Column(JSON, nullable=True)  # {"age":"18-25","gender":"...","ethnicity":"..."} if collected
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class Insight(Base):
+    __tablename__ = "insights"
+    id = Column(Integer, primary_key=True)
+    feedback_id = Column(Integer, ForeignKey("feedback.id"), index=True)
+    sentiment = Column(String(16))         # "pos" | "neg" | "neu"
+    sentiment_score = Column(Float)
+    topics = Column(JSON)                  # ["trust","roads"]
+    entities = Column(JSON)                # {"ORG":["Council"],"GPE":["Lower Hutt"], ...}
+    flags = Column(JSON)                   # {"anomaly":true,"equity_gap":"rural>urban"}
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class Consent(Base):
+    __tablename__ = "consent"
+    id = Column(Integer, primary_key=True)
+    respondent_hash = Column(String(128), index=True)
+    purpose = Column(String(64))           # "engagement_feedback"
+    agreed = Column(Boolean, default=False)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+
+Index("idx_fb_postcode_time", Feedback.postcode, Feedback.created_at)
