@@ -1,0 +1,107 @@
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+} from "@/components/ui/sidebar";
+import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle } from "lucide-react";
+import { Link, useLocation } from "wouter";
+
+const menuItems = [
+  {
+    title: "Dashboard",
+    url: "/",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "Feedback",
+    url: "/feedback",
+    icon: MessageSquare,
+  },
+  {
+    title: "Insights",
+    url: "/insights",
+    icon: Lightbulb,
+  },
+  {
+    title: "Sources",
+    url: "/sources",
+    icon: Radio,
+  },
+];
+
+const secondaryItems = [
+  {
+    title: "Settings",
+    url: "/settings",
+    icon: Settings,
+  },
+  {
+    title: "Help",
+    url: "/help",
+    icon: HelpCircle,
+  },
+];
+
+export default function AppSidebar() {
+  const [location] = useLocation();
+
+  return (
+    <Sidebar data-testid="sidebar-main">
+      <SidebarHeader className="p-6">
+        <h2 className="text-xl font-bold" data-testid="text-app-title">
+          Civic Feedback
+        </h2>
+        <p className="text-xs text-muted-foreground">Community Engagement Platform</p>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={location === item.url}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
+                      <item.icon className="w-4 h-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Support</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {secondaryItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={location === item.url}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
+                      <item.icon className="w-4 h-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-4 border-t">
+        <div className="text-xs text-muted-foreground">
+          © 2024 Civic Platform
+        </div>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
