@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
+import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import Feedback from "@/pages/Feedback";
 import Insights from "@/pages/Insights";
@@ -13,41 +14,68 @@ import Sources from "@/pages/Sources";
 import Settings from "@/pages/Settings";
 import NotFound from "@/pages/not-found";
 
+function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const style = {
+    "--sidebar-width": "16rem",
+  };
+
+  return (
+    <SidebarProvider style={style as React.CSSProperties}>
+      <div className="flex h-screen w-full">
+        <AppSidebar />
+        <div className="flex flex-col flex-1">
+          <header className="flex items-center justify-between p-4 border-b">
+            <SidebarTrigger data-testid="button-sidebar-toggle" />
+            <ThemeToggle />
+          </header>
+          <main className="flex-1 overflow-auto">
+            {children}
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
-      <Route path="/feedback" component={Feedback} />
-      <Route path="/insights" component={Insights} />
-      <Route path="/sources" component={Sources} />
-      <Route path="/settings" component={Settings} />
+      <Route path="/" component={Landing} />
+      <Route path="/dashboard">
+        <DashboardLayout>
+          <Dashboard />
+        </DashboardLayout>
+      </Route>
+      <Route path="/feedback">
+        <DashboardLayout>
+          <Feedback />
+        </DashboardLayout>
+      </Route>
+      <Route path="/insights">
+        <DashboardLayout>
+          <Insights />
+        </DashboardLayout>
+      </Route>
+      <Route path="/sources">
+        <DashboardLayout>
+          <Sources />
+        </DashboardLayout>
+      </Route>
+      <Route path="/settings">
+        <DashboardLayout>
+          <Settings />
+        </DashboardLayout>
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function App() {
-  const style = {
-    "--sidebar-width": "16rem",
-  };
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <SidebarProvider style={style as React.CSSProperties}>
-          <div className="flex h-screen w-full">
-            <AppSidebar />
-            <div className="flex flex-col flex-1">
-              <header className="flex items-center justify-between p-4 border-b">
-                <SidebarTrigger data-testid="button-sidebar-toggle" />
-                <ThemeToggle />
-              </header>
-              <main className="flex-1 overflow-auto">
-                <Router />
-              </main>
-            </div>
-          </div>
-        </SidebarProvider>
+        <Router />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
