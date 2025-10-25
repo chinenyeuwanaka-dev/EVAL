@@ -2,74 +2,102 @@ import FeedbackCard from "@/components/FeedbackCard";
 import FilterPanel from "@/components/FilterPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Download, Search } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Download, Search, Plus } from "lucide-react";
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { insertFeedbackSchema, type Feedback } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 
-export default function Feedback() {
+export default function FeedbackPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const { toast } = useToast();
 
-  const feedbackData = [
-    {
-      id: 1,
-      text: "The new community center is fantastic! Great facilities and the staff are very helpful. My kids love the swimming pool and the library section is well-stocked with books.",
-      sentiment: 'Positive' as const,
-      sentimentScore: 0.92,
-      rating: 5,
-      source: "Web Form",
-      region: "Lower Hutt",
-      postcode: "5010",
-      topics: ["Community Center", "Facilities", "Library"],
-      createdAt: new Date('2024-03-15'),
+  const { data: feedbackData = [], isLoading } = useQuery<Feedback[]>({
+    queryKey: ['/api/feedback'],
+  });
+
+  const { data: sources = [] } = useQuery({
+    queryKey: ['/api/feedback-sources'],
+  });
+
+  const form = useForm({
+    resolver: zodResolver(insertFeedbackSchema.extend({
+      content: insertFeedbackSchema.shape.content.min(10, "Feedback must be at least 10 characters"),
+    })),
+    defaultValues: {
+      sourceId: 1,
+      content: "",
+      region: "",
+      demographic: {},
+      contactInfo: "",
     },
-    {
-      id: 2,
-      text: "Road maintenance on Main Street has been poor. Multiple potholes reported but no action taken for weeks. This is creating safety hazards for cyclists and damaging vehicles.",
-      sentiment: 'Negative' as const,
-      sentimentScore: 0.78,
-      rating: 2,
-      source: "SMS",
-      region: "Upper Hutt",
-      postcode: "5018",
-      topics: ["Roads", "Maintenance", "Safety"],
-      createdAt: new Date('2024-03-10'),
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' },
+      });
     },
-    {
-      id: 3,
-      text: "The public transport schedule changes are okay. Some improvements in frequency during peak hours but still room for better weekend services.",
-      sentiment: 'Neutral' as const,
-      sentimentScore: 0.55,
-      rating: 3,
-      source: "Web Form",
-      region: "Wellington CBD",
-      postcode: "6011",
-      topics: ["Public Transport", "Schedule"],
-      createdAt: new Date('2024-03-12'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/feedback'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard'] });
+      toast({
+        title: "Success",
+        description: "Your feedback has been submitted and is being analyzed.",
+      });
+      form.reset();
+      setDialogOpen(false);
     },
-    {
-      id: 4,
-      text: "Love the new park developments! The playground equipment is modern and safe. Great addition to our neighborhood.",
-      sentiment: 'Positive' as const,
-      sentimentScore: 0.89,
-      rating: 5,
-      source: "WhatsApp",
-      region: "Porirua",
-      postcode: "5022",
-      topics: ["Parks", "Playground", "Development"],
-      createdAt: new Date('2024-03-14'),
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit feedback",
+        variant: "destructive",
+      });
     },
-    {
-      id: 5,
-      text: "Waste collection service has been inconsistent lately. Bins not collected on scheduled days multiple times this month.",
-      sentiment: 'Negative' as const,
-      sentimentScore: 0.72,
-      rating: 2,
-      source: "SMS",
-      region: "Lower Hutt",
-      postcode: "5012",
-      topics: ["Waste Management", "Service"],
-      createdAt: new Date('2024-03-08'),
-    },
-  ];
+  });
+
+  const onSubmit = (data: any) => {
+    submitMutation.mutate(data);
+  };
+
+  const filteredFeedback = feedbackData.filter(item =>
+    item.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.region?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="p-6" data-testid="page-feedback">
@@ -79,10 +107,137 @@ export default function Feedback() {
             <h1 className="text-4xl font-semibold" data-testid="text-page-title">Feedback</h1>
             <p className="text-muted-foreground mt-2">Browse and analyze community feedback</p>
           </div>
-          <Button variant="outline" data-testid="button-export">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
+          <div className="flex gap-2">
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-submit-feedback">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Submit Feedback
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Submit Community Feedback</DialogTitle>
+                  <DialogDescription>
+                    Share your thoughts and experiences with us. Your feedback helps improve our community.
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="content"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Your Feedback</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Tell us about your experience..."
+                              className="min-h-32"
+                              data-testid="input-feedback-content"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="sourceId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Source</FormLabel>
+                          <Select
+                            onValueChange={(value) => field.onChange(parseInt(value))}
+                            defaultValue={field.value.toString()}
+                          >
+                            <FormControl>
+                              <SelectTrigger data-testid="select-source">
+                                <SelectValue placeholder="Select a source" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {sources.map((source: any) => (
+                                <SelectItem key={source.id} value={source.id.toString()}>
+                                  {source.name}
+                                </SelectItem>
+                              ))}
+                              {sources.length === 0 && (
+                                <SelectItem value="1">Web Form</SelectItem>
+                              )}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="region"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Region (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., Lower Hutt"
+                              data-testid="input-region"
+                              {...field}
+                              value={field.value || ""}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="contactInfo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Contact Info (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Email or phone number"
+                              data-testid="input-contact"
+                              {...field}
+                              value={field.value || ""}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setDialogOpen(false)}
+                        data-testid="button-cancel"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={submitMutation.isPending}
+                        data-testid="button-submit"
+                      >
+                        {submitMutation.isPending ? "Submitting..." : "Submit"}
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+            <Button variant="outline" data-testid="button-export">
+              <Download className="w-4 h-4 mr-2" />
+              Export
+            </Button>
+          </div>
         </div>
 
         <div className="relative max-w-md">
@@ -103,21 +258,43 @@ export default function Feedback() {
         </div>
 
         <div className="lg:col-span-3 space-y-4">
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-muted-foreground" data-testid="text-feedback-count">
-              Showing {feedbackData.length} of 2,847 feedback items
-            </p>
-          </div>
+          {isLoading ? (
+            <div className="space-y-4">
+              {[...Array(3)].map((_, idx) => (
+                <div key={idx} className="h-48 bg-muted/30 rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm text-muted-foreground" data-testid="text-feedback-count">
+                  Showing {filteredFeedback.length} feedback items
+                </p>
+              </div>
 
-          {feedbackData.map((feedback) => (
-            <FeedbackCard key={feedback.id} {...feedback} />
-          ))}
-
-          <div className="flex justify-center pt-4">
-            <Button variant="outline" data-testid="button-load-more">
-              Load More
-            </Button>
-          </div>
+              {filteredFeedback.length === 0 ? (
+                <Card className="p-8 text-center">
+                  <p className="text-muted-foreground">No feedback found. Be the first to submit!</p>
+                </Card>
+              ) : (
+                filteredFeedback.map((feedback) => (
+                  <FeedbackCard
+                    key={feedback.id}
+                    id={feedback.id}
+                    text={feedback.content}
+                    sentiment={feedback.sentiment === 'positive' ? 'Positive' : feedback.sentiment === 'negative' ? 'Negative' : 'Neutral'}
+                    sentimentScore={feedback.sentimentScore ? (feedback.sentimentScore + 100) / 200 : 0.5}
+                    rating={feedback.sentimentScore ? Math.round((feedback.sentimentScore + 100) / 200 * 5) : 3}
+                    source={`Source #${feedback.sourceId}`}
+                    region={feedback.region || "Unknown"}
+                    postcode=""
+                    topics={feedback.topics || []}
+                    createdAt={new Date(feedback.createdAt)}
+                  />
+                ))
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
