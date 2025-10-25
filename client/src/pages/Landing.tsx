@@ -3,6 +3,9 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare, BarChart3, Users, Zap, CheckCircle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import heroImage from "@assets/generated_images/Community_engagement_town_hall_19eef7aa.png";
+import dashboardImage from "@assets/generated_images/Analytics_dashboard_interface_6c840692.png";
+import smsImage from "@assets/generated_images/Person_sending_SMS_feedback_ba573d0f.png";
 
 export default function Landing() {
   const features = [
@@ -38,43 +41,56 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background" data-testid="page-landing">
-      <header className="border-b">
+      <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50 animate-fade-in">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-8 h-8 text-primary" />
+            <MessageSquare className="w-8 h-8 text-primary animate-bounce-slow" />
             <h1 className="text-2xl font-bold" data-testid="text-logo">Civic Feedback</h1>
           </div>
           <Link href="/dashboard">
-            <Button variant="outline" data-testid="button-login">
+            <Button variant="outline" data-testid="button-login" className="hover-lift">
               Admin Login
             </Button>
           </Link>
         </div>
       </header>
 
-      <section className="relative bg-gradient-to-b from-primary/5 to-background py-24">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto">
-            <Badge className="mb-4" data-testid="badge-hero">
-              Community Engagement Platform
-            </Badge>
-            <h2 className="text-6xl font-bold mb-6" data-testid="text-hero-title">
-              Listen to Your Community
-            </h2>
-            <p className="text-xl text-muted-foreground mb-8" data-testid="text-hero-description">
-              Collect, analyze, and act on community feedback with AI-powered insights. 
-              Make informed decisions that truly represent your community's voice.
-            </p>
-            <div className="flex items-center justify-center gap-4">
-              <Link href="/dashboard">
-                <Button size="lg" data-testid="button-get-started">
-                  Get Started
-                  <ArrowRight className="w-4 h-4 ml-2" />
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-primary/5 animate-gradient"></div>
+        <div className="relative max-w-7xl mx-auto px-6 py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="animate-slide-in-left">
+              <Badge className="mb-4 animate-fade-in" data-testid="badge-hero">
+                Community Engagement Platform
+              </Badge>
+              <h2 className="text-6xl font-bold mb-6 animate-fade-in-up" data-testid="text-hero-title">
+                Listen to Your Community
+              </h2>
+              <p className="text-xl text-muted-foreground mb-8 animate-fade-in-up animation-delay-200" data-testid="text-hero-description">
+                Collect, analyze, and act on community feedback with AI-powered insights. 
+                Make informed decisions that truly represent your community's voice.
+              </p>
+              <div className="flex items-center gap-4 animate-fade-in-up animation-delay-400">
+                <Link href="/dashboard">
+                  <Button size="lg" data-testid="button-get-started" className="hover-lift">
+                    Get Started
+                    <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
+                  </Button>
+                </Link>
+                <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift">
+                  Submit Feedback
                 </Button>
-              </Link>
-              <Button variant="outline" size="lg" data-testid="button-submit-feedback">
-                Submit Feedback
-              </Button>
+              </div>
+            </div>
+
+            <div className="relative animate-slide-in-right">
+              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-primary/10 rounded-2xl blur-2xl animate-pulse-slow"></div>
+              <img 
+                src={heroImage} 
+                alt="Community engagement" 
+                className="relative rounded-2xl shadow-2xl w-full h-auto animate-float"
+                data-testid="img-hero"
+              />
             </div>
           </div>
         </div>
@@ -82,7 +98,7 @@ export default function Landing() {
 
       <section className="py-24 bg-muted/30">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
+          <div className="text-center mb-16 animate-fade-in-up">
             <h3 className="text-4xl font-bold mb-4" data-testid="text-features-title">
               Powerful Features for Community Engagement
             </h3>
@@ -93,8 +109,13 @@ export default function Landing() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((feature, idx) => (
-              <Card key={idx} className="p-6 hover-elevate" data-testid={`card-feature-${idx}`}>
-                <div className="p-3 bg-primary/10 rounded-md inline-block mb-4">
+              <Card 
+                key={idx} 
+                className="p-6 hover-elevate animate-fade-in-up hover-lift cursor-pointer" 
+                style={{ animationDelay: `${idx * 100}ms` }}
+                data-testid={`card-feature-${idx}`}
+              >
+                <div className="p-3 bg-primary/10 rounded-md inline-block mb-4 animate-icon-bounce">
                   <feature.icon className="w-6 h-6 text-primary" />
                 </div>
                 <h4 className="text-lg font-semibold mb-2">{feature.title}</h4>
@@ -105,10 +126,22 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24">
+      <section className="py-24 overflow-hidden">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <div className="order-2 lg:order-1 animate-slide-in-left">
+              <div className="relative">
+                <div className="absolute -inset-4 bg-gradient-to-r from-primary/10 to-primary/20 rounded-2xl blur-2xl animate-pulse-slow"></div>
+                <img 
+                  src={dashboardImage} 
+                  alt="Analytics Dashboard" 
+                  className="relative rounded-2xl shadow-2xl w-full h-auto animate-float"
+                  data-testid="img-dashboard"
+                />
+              </div>
+            </div>
+
+            <div className="order-1 lg:order-2 animate-slide-in-right">
               <h3 className="text-4xl font-bold mb-6" data-testid="text-benefits-title">
                 Transform Community Engagement
               </h3>
@@ -118,62 +151,84 @@ export default function Landing() {
               </p>
               <div className="space-y-4">
                 {benefits.map((benefit, idx) => (
-                  <div key={idx} className="flex items-start gap-3" data-testid={`benefit-${idx}`}>
-                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div 
+                    key={idx} 
+                    className="flex items-start gap-3 animate-fade-in-up" 
+                    style={{ animationDelay: `${idx * 100}ms` }}
+                    data-testid={`benefit-${idx}`}
+                  >
+                    <CheckCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0 animate-check" />
                     <p className="text-base">{benefit}</p>
                   </div>
                 ))}
               </div>
             </div>
-
-            <Card className="p-8">
-              <h4 className="text-2xl font-semibold mb-6">Quick Stats</h4>
-              <div className="space-y-6">
-                <div>
-                  <p className="text-5xl font-bold text-primary mb-2">2,847</p>
-                  <p className="text-muted-foreground">Feedback items collected</p>
-                </div>
-                <div>
-                  <p className="text-5xl font-bold text-primary mb-2">72%</p>
-                  <p className="text-muted-foreground">Positive sentiment</p>
-                </div>
-                <div>
-                  <p className="text-5xl font-bold text-primary mb-2">4</p>
-                  <p className="text-muted-foreground">Active feedback channels</p>
-                </div>
-                <div>
-                  <p className="text-5xl font-bold text-primary mb-2">4.1</p>
-                  <p className="text-muted-foreground">Average satisfaction rating</p>
-                </div>
-              </div>
-            </Card>
           </div>
         </div>
       </section>
 
-      <section className="py-24 bg-primary text-primary-foreground">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h3 className="text-4xl font-bold mb-6" data-testid="text-cta-title">
+      <section className="py-24 bg-muted/30 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <Card className="p-8 animate-slide-in-left hover-lift">
+              <h4 className="text-2xl font-semibold mb-6">Quick Stats</h4>
+              <div className="space-y-6">
+                <div className="animate-fade-in-up">
+                  <p className="text-5xl font-bold text-primary mb-2 animate-count">2,847</p>
+                  <p className="text-muted-foreground">Feedback items collected</p>
+                </div>
+                <div className="animate-fade-in-up animation-delay-100">
+                  <p className="text-5xl font-bold text-primary mb-2 animate-count">72%</p>
+                  <p className="text-muted-foreground">Positive sentiment</p>
+                </div>
+                <div className="animate-fade-in-up animation-delay-200">
+                  <p className="text-5xl font-bold text-primary mb-2 animate-count">4</p>
+                  <p className="text-muted-foreground">Active feedback channels</p>
+                </div>
+                <div className="animate-fade-in-up animation-delay-300">
+                  <p className="text-5xl font-bold text-primary mb-2 animate-count">4.1</p>
+                  <p className="text-muted-foreground">Average satisfaction rating</p>
+                </div>
+              </div>
+            </Card>
+
+            <div className="relative animate-slide-in-right">
+              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-primary/10 rounded-2xl blur-2xl animate-pulse-slow"></div>
+              <img 
+                src={smsImage} 
+                alt="Mobile feedback" 
+                className="relative rounded-2xl shadow-2xl w-full h-auto animate-float"
+                data-testid="img-mobile"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-24 bg-primary text-primary-foreground relative overflow-hidden animate-fade-in">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-primary/80 animate-gradient"></div>
+        <div className="relative max-w-4xl mx-auto px-6 text-center">
+          <h3 className="text-4xl font-bold mb-6 animate-fade-in-up" data-testid="text-cta-title">
             Ready to Start Listening?
           </h3>
-          <p className="text-xl mb-8 opacity-90">
+          <p className="text-xl mb-8 opacity-90 animate-fade-in-up animation-delay-200">
             Join forward-thinking civic organizations using AI to understand their communities better.
           </p>
           <Link href="/dashboard">
-            <Button size="lg" variant="secondary" data-testid="button-cta">
+            <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift">
               Access Dashboard
-              <ArrowRight className="w-4 h-4 ml-2" />
+              <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
             </Button>
           </Link>
         </div>
       </section>
 
-      <footer className="border-t py-12">
+      <footer className="border-t py-12 animate-fade-in">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <MessageSquare className="w-6 h-6 text-primary" />
+                <MessageSquare className="w-6 h-6 text-primary animate-bounce-slow" />
                 <span className="font-bold">Civic Feedback</span>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -183,25 +238,25 @@ export default function Landing() {
             <div>
               <h5 className="font-semibold mb-3">Platform</h5>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Features</a></li>
-                <li><a href="#" className="hover:text-foreground">Pricing</a></li>
-                <li><a href="#" className="hover:text-foreground">Documentation</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Features</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Pricing</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Documentation</a></li>
               </ul>
             </div>
             <div>
               <h5 className="font-semibold mb-3">Support</h5>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Help Center</a></li>
-                <li><a href="#" className="hover:text-foreground">Contact Us</a></li>
-                <li><a href="#" className="hover:text-foreground">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Help Center</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Contact Us</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a></li>
               </ul>
             </div>
             <div>
               <h5 className="font-semibold mb-3">Company</h5>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">About</a></li>
-                <li><a href="#" className="hover:text-foreground">Blog</a></li>
-                <li><a href="#" className="hover:text-foreground">Careers</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">About</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Blog</a></li>
+                <li><a href="#" className="hover:text-foreground transition-colors">Careers</a></li>
               </ul>
             </div>
           </div>
