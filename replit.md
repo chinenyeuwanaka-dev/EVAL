@@ -1,10 +1,14 @@
-# Civic Engagement Feedback Platform
+# Civic Platform - Feedback + Democracy
 
 ## Overview
 
-This is a comprehensive civic engagement platform designed to collect, analyze, and visualize community feedback from multiple channels. The platform enables government councils and civic organizations to gather citizen input through web forms, SMS, WhatsApp, and social media, then uses AI-powered sentiment analysis to extract insights and track community sentiment across different regions and topics.
+This is a comprehensive civic engagement platform combining two powerful systems:
 
-The platform emphasizes data clarity, accessibility, and efficient information processing to help civic organizations make data-driven decisions and respond to community needs effectively.
+1. **Feedback Collection**: Multi-channel feedback collection (web forms, SMS, WhatsApp, social media) with AI-powered sentiment analysis to track community sentiment across regions and topics.
+
+2. **NodePulse Democracy**: Deliberative democracy platform featuring proposals with multiple voting systems (approval, ranked-choice, pairwise), argument mapping with pros/cons and support/rebuttal links, real-time consensus meters, AI-powered discussion summarization, and time-boxed deliberation rooms.
+
+The platform emphasizes data clarity, accessibility, and efficient information processing to help civic organizations make data-driven decisions, facilitate structured deliberation, and respond to community needs effectively.
 
 ## User Preferences
 
@@ -29,12 +33,18 @@ Preferred communication style: Simple, everyday language.
 - Sentiment-specific color coding (positive: green, neutral: yellow, negative: red)
 
 **Routing**: Wouter for client-side routing with pages organized in `/client/src/pages/`:
+
+**Feedback Collection Section**:
 - Landing page for public access
 - Dashboard for analytics overview
 - Feedback for viewing and creating feedback entries
 - Insights for AI-generated analysis
 - Sources for managing feedback collection channels
 - Settings for platform configuration
+
+**NodePulse Democracy Section**:
+- Proposals list page: Browse all proposals with stats (votes, arguments, consensus)
+- Proposal detail page: View proposal, argument map (pros/cons), vote, add arguments, consensus meter
 
 **State Management**: TanStack Query (React Query) for server state management
 - Query client configured with custom fetch utilities
@@ -48,6 +58,7 @@ Preferred communication style: Simple, everyday language.
 **API Design**: RESTful API with JSON responses
 - Routes organized in `/server/routes.ts`
 - Endpoints for feedback sources, feedback entries, insights, and analytics
+- Endpoints for NodePulse: proposals, arguments, voting, consensus, argument maps, deliberation rooms
 - Input validation using Zod schemas
 - Middleware for request logging and error handling
 
@@ -69,15 +80,28 @@ Preferred communication style: Simple, everyday language.
 - Support for complex queries with SQL builder pattern
 
 **Database Schema Structure**:
+
+**Feedback Collection Tables**:
 - `feedback_sources`: Channel configurations (web, SMS, WhatsApp, social media)
 - `feedback`: Individual feedback entries with sentiment analysis results
 - `insights`: AI-generated insights linked to feedback
 - `consent`: User consent tracking for data storage and contact
 
+**NodePulse Democracy Tables**:
+- `proposals`: Deliberation proposals with title, description, voting type, status
+- `proposal_arguments`: Arguments supporting or opposing proposals (pro/con stance)
+- `argument_links`: Links between arguments (support/rebuttal relationships)
+- `votes`: User votes on proposals with voting type tracking
+- `deliberation_rooms`: Time-boxed discussion sessions for proposals
+
 **Data Models**:
 - Feedback includes: content, sentiment, sentiment score (-100 to 100), topics array, region, demographic data
 - Sources include: name, type, active status, channel-specific configuration (JSON)
 - Insights include: type (topic/sentiment/trend/regional), structured data (JSON), confidence score
+- Proposals include: title, description, voting type (approval/ranked-choice/pairwise), status (draft/active/closed)
+- Arguments include: proposal reference, content, stance (pro/con), author name, upvote count
+- Votes include: proposal reference, voter identifier, vote value, voting type
+- Deliberation rooms include: proposal reference, start/end times, participant count, room status
 
 ### Authentication and Authorization
 
@@ -98,6 +122,16 @@ Preferred communication style: Simple, everyday language.
 - Fallback to simple pattern matching when OpenAI API not configured
 - Results stored directly in feedback table for quick retrieval
 
+**Discussion Summarization**: OpenAI GPT-4o-mini integration
+- Implemented in `/server/discussion-summarizer.ts`
+- AI-powered argument grouping and discussion summarization for NodePulse proposals
+- Features:
+  - Groups similar arguments (pros/cons) by theme
+  - Generates concise summaries for each argument group
+  - Provides overall discussion summary highlighting key points of agreement/disagreement
+  - Uses structured output format for consistent results
+- Fallback to simple grouping by stance when OpenAI API not configured
+
 **Processing Pipeline**:
 - Feedback marked as unprocessed (processed=0) upon creation
 - Background/manual processing triggers sentiment analysis
@@ -109,9 +143,10 @@ Preferred communication style: Simple, everyday language.
 ### Third-Party Services
 
 **OpenAI API**: 
-- Used for sentiment analysis and topic extraction
+- Used for sentiment analysis, topic extraction, and discussion summarization
 - Requires `OPENAI_API_KEY` environment variable
 - Graceful degradation to basic analysis if not configured
+- Powers both feedback sentiment analysis and NodePulse argument grouping
 
 **Neon Database**:
 - Serverless PostgreSQL provider
