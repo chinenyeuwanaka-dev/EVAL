@@ -4,6 +4,12 @@ import {
   feedbackSources, 
   insights, 
   consent,
+  proposals,
+  proposalArguments,
+  argLinks,
+  votes,
+  deliberationRooms,
+  roomMessages,
   type Feedback,
   type FeedbackSource,
   type Insight,
@@ -15,7 +21,22 @@ import {
   type DashboardStats,
   type SentimentSummary,
   type RegionalStats,
-  type TopicCount
+  type TopicCount,
+  type Proposal,
+  type InsertProposal,
+  type Argument,
+  type InsertArgument,
+  type ArgLink,
+  type InsertArgLink,
+  type Vote,
+  type InsertVote,
+  type DeliberationRoom,
+  type InsertDeliberationRoom,
+  type RoomMessage,
+  type InsertRoomMessage,
+  type ConsensusMeter,
+  type ArgumentMap,
+  type ProposalWithStats
 } from "@shared/schema";
 import { eq, desc, sql, and } from "drizzle-orm";
 
@@ -49,6 +70,40 @@ export interface IStorage {
   getSentimentDistribution(): Promise<SentimentSummary>;
   getRegionalStats(): Promise<RegionalStats[]>;
   getTopTopics(limit?: number): Promise<TopicCount[]>;
+
+  // NodePulse - Proposals
+  createProposal(proposalData: InsertProposal): Promise<Proposal>;
+  getProposal(id: number): Promise<Proposal | undefined>;
+  getAllProposals(status?: string): Promise<Proposal[]>;
+  getProposalsWithStats(): Promise<ProposalWithStats[]>;
+  updateProposalStatus(id: number, status: string): Promise<void>;
+
+  // NodePulse - Arguments
+  createArgument(argumentData: InsertArgument): Promise<Argument>;
+  getArgumentsByProposal(proposalId: number): Promise<Argument[]>;
+  getArgumentMap(proposalId: number): Promise<ArgumentMap>;
+  voteOnArgument(argumentId: number, increment: number): Promise<void>;
+
+  // NodePulse - Argument Links
+  createArgLink(linkData: InsertArgLink): Promise<ArgLink>;
+  getArgLinksByProposal(proposalId: number): Promise<ArgLink[]>;
+
+  // NodePulse - Votes
+  createVote(voteData: InsertVote): Promise<Vote>;
+  getVotesByProposal(proposalId: number): Promise<Vote[]>;
+  getConsensusMeter(proposalId: number): Promise<ConsensusMeter>;
+  hasVoted(proposalId: number, voterIdentifier: string): Promise<boolean>;
+
+  // NodePulse - Deliberation Rooms
+  createDeliberationRoom(roomData: InsertDeliberationRoom): Promise<DeliberationRoom>;
+  getDeliberationRoom(id: number): Promise<DeliberationRoom | undefined>;
+  getAllDeliberationRooms(status?: string): Promise<DeliberationRoom[]>;
+  updateRoomStatus(id: number, status: string): Promise<void>;
+  updateRoomSummary(id: number, summary: string): Promise<void>;
+
+  // NodePulse - Room Messages
+  createRoomMessage(messageData: InsertRoomMessage): Promise<RoomMessage>;
+  getMessagesByRoom(roomId: number): Promise<RoomMessage[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -224,6 +279,186 @@ export class DatabaseStorage implements IStorage {
       .map(([topic, count]) => ({ topic, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, limit);
+  }
+
+  // NodePulse - Proposals
+  async createProposal(proposalData: InsertProposal): Promise<Proposal> {
+    const [newProposal] = await db.insert(proposals).values(proposalData).returning();
+    return newProposal;
+  }
+
+  async getProposal(id: number): Promise<Proposal | undefined> {
+    const [proposal] = await db.select().from(proposals).where(eq(proposals.id, id));
+    return proposal;
+  }
+
+  async getAllProposals(status?: string): Promise<Proposal[]> {
+    if (status) {
+      return await db.select().from(proposals).where(eq(proposals.status, status)).orderBy(desc(proposals.createdAt));
+    }
+    return await db.select().from(proposals).orderBy(desc(proposals.createdAt));
+  }
+
+  async getProposalsWithStats(): Promise<ProposalWithStats[]> {
+    const allProposals = await this.getAllProposals();
+    
+    const proposalsWithStats = await Promise.all(
+      allProposals.map(async (proposal) => {
+        const args = await this.getArgumentsByProposal(proposal.id);
+        const proposalVotes = await this.getVotesByProposal(proposal.id);
+        const consensus = await this.getConsensusMeter(proposal.id);
+        
+        return {
+          ...proposal,
+          totalArguments: args.length,
+          totalVotes: proposalVotes.length,
+          consensusPercentage: consensus.consensusPercentage,
+        };
+      })
+    );
+    
+    return proposalsWithStats;
+  }
+
+  async updateProposalStatus(id: number, status: string): Promise<void> {
+    await db.update(proposals).set({ status }).where(eq(proposals.id, id));
+  }
+
+  // NodePulse - Arguments
+  async createArgument(argumentData: InsertArgument): Promise<Argument> {
+    const [newArgument] = await db.insert(proposalArguments).values(argumentData).returning();
+    return newArgument;
+  }
+
+  async getArgumentsByProposal(proposalId: number): Promise<Argument[]> {
+    return await db.select().from(proposalArguments).where(eq(proposalArguments.proposalId, proposalId)).orderBy(desc(proposalArguments.votes));
+  }
+
+  async getArgumentMap(proposalId: number): Promise<ArgumentMap> {
+    const args = await this.getArgumentsByProposal(proposalId);
+    const links = await this.getArgLinksByProposal(proposalId);
+    
+    return {
+      proposalId,
+      pros: args.filter(arg => arg.stance === 'pro'),
+      cons: args.filter(arg => arg.stance === 'con'),
+      links,
+    };
+  }
+
+  async voteOnArgument(argumentId: number, increment: number): Promise<void> {
+    const [arg] = await db.select().from(proposalArguments).where(eq(proposalArguments.id, argumentId));
+    if (arg) {
+      await db.update(proposalArguments).set({ votes: arg.votes + increment }).where(eq(proposalArguments.id, argumentId));
+    }
+  }
+
+  // NodePulse - Argument Links
+  async createArgLink(linkData: InsertArgLink): Promise<ArgLink> {
+    // Validate that both arguments belong to the same proposal
+    const [sourceArg] = await db.select().from(proposalArguments).where(eq(proposalArguments.id, linkData.sourceArgId));
+    const [targetArg] = await db.select().from(proposalArguments).where(eq(proposalArguments.id, linkData.targetArgId));
+    
+    if (!sourceArg || !targetArg) {
+      throw new Error("One or both arguments not found");
+    }
+    
+    if (sourceArg.proposalId !== targetArg.proposalId) {
+      throw new Error("Arguments must belong to the same proposal");
+    }
+    
+    const [newLink] = await db.insert(argLinks).values(linkData).returning();
+    return newLink;
+  }
+
+  async getArgLinksByProposal(proposalId: number): Promise<ArgLink[]> {
+    const args = await this.getArgumentsByProposal(proposalId);
+    const argIds = args.map(arg => arg.id);
+    
+    if (argIds.length === 0) return [];
+    
+    return await db.select().from(argLinks).where(
+      sql`${argLinks.sourceArgId} = ANY(${argIds}) OR ${argLinks.targetArgId} = ANY(${argIds})`
+    );
+  }
+
+  // NodePulse - Votes
+  async createVote(voteData: InsertVote): Promise<Vote> {
+    const [newVote] = await db.insert(votes).values(voteData).returning();
+    return newVote;
+  }
+
+  async getVotesByProposal(proposalId: number): Promise<Vote[]> {
+    return await db.select().from(votes).where(eq(votes.proposalId, proposalId));
+  }
+
+  async getConsensusMeter(proposalId: number): Promise<ConsensusMeter> {
+    const proposalVotes = await this.getVotesByProposal(proposalId);
+    
+    let yesVotes = 0;
+    let noVotes = 0;
+    
+    proposalVotes.forEach(vote => {
+      const voteValue = vote.voteValue as { type: string; value: string };
+      if (voteValue.type === 'approval') {
+        if (voteValue.value === 'yes') yesVotes++;
+        if (voteValue.value === 'no') noVotes++;
+      }
+    });
+    
+    const totalVotes = yesVotes + noVotes;
+    const consensusPercentage = totalVotes > 0 ? Math.round((yesVotes / totalVotes) * 100) : 0;
+    
+    return {
+      proposalId,
+      totalVotes,
+      yesVotes,
+      noVotes,
+      consensusPercentage,
+    };
+  }
+
+  async hasVoted(proposalId: number, voterIdentifier: string): Promise<boolean> {
+    const [vote] = await db.select().from(votes).where(
+      and(eq(votes.proposalId, proposalId), eq(votes.voterIdentifier, voterIdentifier))
+    );
+    return !!vote;
+  }
+
+  // NodePulse - Deliberation Rooms
+  async createDeliberationRoom(roomData: InsertDeliberationRoom): Promise<DeliberationRoom> {
+    const [newRoom] = await db.insert(deliberationRooms).values(roomData).returning();
+    return newRoom;
+  }
+
+  async getDeliberationRoom(id: number): Promise<DeliberationRoom | undefined> {
+    const [room] = await db.select().from(deliberationRooms).where(eq(deliberationRooms.id, id));
+    return room;
+  }
+
+  async getAllDeliberationRooms(status?: string): Promise<DeliberationRoom[]> {
+    if (status) {
+      return await db.select().from(deliberationRooms).where(eq(deliberationRooms.status, status)).orderBy(desc(deliberationRooms.startTime));
+    }
+    return await db.select().from(deliberationRooms).orderBy(desc(deliberationRooms.startTime));
+  }
+
+  async updateRoomStatus(id: number, status: string): Promise<void> {
+    await db.update(deliberationRooms).set({ status }).where(eq(deliberationRooms.id, id));
+  }
+
+  async updateRoomSummary(id: number, summary: string): Promise<void> {
+    await db.update(deliberationRooms).set({ summary }).where(eq(deliberationRooms.id, id));
+  }
+
+  // NodePulse - Room Messages
+  async createRoomMessage(messageData: InsertRoomMessage): Promise<RoomMessage> {
+    const [newMessage] = await db.insert(roomMessages).values(messageData).returning();
+    return newMessage;
+  }
+
+  async getMessagesByRoom(roomId: number): Promise<RoomMessage[]> {
+    return await db.select().from(roomMessages).where(eq(roomMessages.roomId, roomId)).orderBy(desc(roomMessages.createdAt));
   }
 }
 

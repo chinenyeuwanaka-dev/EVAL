@@ -1,4 +1,5 @@
 import { pgTable, text, serial, timestamp, integer, jsonb, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -107,4 +108,142 @@ export type DashboardStats = {
   topRegions: RegionalStats[];
   topTopics: TopicCount[];
   recentFeedback: Feedback[];
+};
+
+// NodePulse Deliberative Democracy Tables
+
+export const proposals = pgTable("proposals", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 200 }).notNull(),
+  description: text("description").notNull(),
+  status: varchar("status", { length: 50 }).notNull().default("active"), // 'draft', 'active', 'closed', 'implemented'
+  creatorName: varchar("creator_name", { length: 100 }),
+  votingType: varchar("voting_type", { length: 50 }).notNull().default("approval"), // 'approval', 'ranked', 'pairwise'
+  startDate: timestamp("start_date").notNull().defaultNow(),
+  endDate: timestamp("end_date"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const proposalArguments = pgTable("proposal_arguments", {
+  id: serial("id").primaryKey(),
+  proposalId: integer("proposal_id").references(() => proposals.id).notNull(),
+  content: text("content").notNull(),
+  stance: varchar("stance", { length: 20 }).notNull(), // 'pro', 'con'
+  authorName: varchar("author_name", { length: 100 }),
+  votes: integer("votes").notNull().default(0), // Upvotes for this argument
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const argLinks = pgTable("arg_links", {
+  id: serial("id").primaryKey(),
+  sourceArgId: integer("source_arg_id").references(() => proposalArguments.id).notNull(),
+  targetArgId: integer("target_arg_id").references(() => proposalArguments.id).notNull(),
+  linkType: varchar("link_type", { length: 20 }).notNull(), // 'supports', 'rebuts'
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const votes = pgTable("votes", {
+  id: serial("id").primaryKey(),
+  proposalId: integer("proposal_id").references(() => proposals.id).notNull(),
+  voterIdentifier: varchar("voter_identifier", { length: 100 }).notNull(), // Anonymous identifier or user ID
+  voteValue: jsonb("vote_value").notNull(), // { type: 'approval', value: 'yes' } or { type: 'ranked', value: [1,2,3] }
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+  uniqueVote: sql`UNIQUE(${table.proposalId}, ${table.voterIdentifier})`,
+}));
+
+export const deliberationRooms = pgTable("deliberation_rooms", {
+  id: serial("id").primaryKey(),
+  proposalId: integer("proposal_id").references(() => proposals.id),
+  title: varchar("title", { length: 200 }).notNull(),
+  description: text("description"),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  status: varchar("status", { length: 50 }).notNull().default("scheduled"), // 'scheduled', 'active', 'completed'
+  participantCount: integer("participant_count").notNull().default(0),
+  summary: text("summary"), // AI-generated summary after completion
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const roomMessages = pgTable("room_messages", {
+  id: serial("id").primaryKey(),
+  roomId: integer("room_id").references(() => deliberationRooms.id).notNull(),
+  authorName: varchar("author_name", { length: 100 }).notNull(),
+  content: text("content").notNull(),
+  messageType: varchar("message_type", { length: 50 }).notNull().default("comment"), // 'comment', 'question', 'proposal'
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Insert schemas for NodePulse tables
+export const insertProposalSchema = createInsertSchema(proposals).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertArgumentSchema = createInsertSchema(proposalArguments).omit({
+  id: true,
+  createdAt: true,
+  votes: true,
+});
+
+export const insertArgLinkSchema = createInsertSchema(argLinks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVoteSchema = createInsertSchema(votes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDeliberationRoomSchema = createInsertSchema(deliberationRooms).omit({
+  id: true,
+  createdAt: true,
+  participantCount: true,
+});
+
+export const insertRoomMessageSchema = createInsertSchema(roomMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types for NodePulse
+export type InsertProposal = z.infer<typeof insertProposalSchema>;
+export type Proposal = typeof proposals.$inferSelect;
+
+export type InsertArgument = z.infer<typeof insertArgumentSchema>;
+export type Argument = typeof proposalArguments.$inferSelect;
+
+export type InsertArgLink = z.infer<typeof insertArgLinkSchema>;
+export type ArgLink = typeof argLinks.$inferSelect;
+
+export type InsertVote = z.infer<typeof insertVoteSchema>;
+export type Vote = typeof votes.$inferSelect;
+
+export type InsertDeliberationRoom = z.infer<typeof insertDeliberationRoomSchema>;
+export type DeliberationRoom = typeof deliberationRooms.$inferSelect;
+
+export type InsertRoomMessage = z.infer<typeof insertRoomMessageSchema>;
+export type RoomMessage = typeof roomMessages.$inferSelect;
+
+// NodePulse Analytics types
+export type ConsensusMeter = {
+  proposalId: number;
+  totalVotes: number;
+  yesVotes: number;
+  noVotes: number;
+  consensusPercentage: number; // 0-100
+};
+
+export type ArgumentMap = {
+  proposalId: number;
+  pros: Argument[];
+  cons: Argument[];
+  links: ArgLink[];
+};
+
+export type ProposalWithStats = Proposal & {
+  totalArguments: number;
+  totalVotes: number;
+  consensusPercentage: number;
 };
