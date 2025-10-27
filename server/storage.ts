@@ -38,7 +38,7 @@ import {
   type ArgumentMap,
   type ProposalWithStats
 } from "@shared/schema";
-import { eq, desc, sql, and } from "drizzle-orm";
+import { eq, desc, sql, and, inArray, or } from "drizzle-orm";
 
 export interface IStorage {
   // Feedback Sources
@@ -378,7 +378,10 @@ export class DatabaseStorage implements IStorage {
     if (argIds.length === 0) return [];
     
     return await db.select().from(argLinks).where(
-      sql`${argLinks.sourceArgId} = ANY(${argIds}) OR ${argLinks.targetArgId} = ANY(${argIds})`
+      or(
+        inArray(argLinks.sourceArgId, argIds),
+        inArray(argLinks.targetArgId, argIds)
+      )
     );
   }
 
