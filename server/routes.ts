@@ -533,9 +533,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Convert Map to serializable object
       const result: Record<string, typeof args> = {};
-      for (const [theme, themeArgs] of grouped.entries()) {
+      Array.from(grouped.entries()).forEach(([theme, themeArgs]) => {
         result[theme] = themeArgs;
-      }
+      });
       
       res.json(result);
     } catch (error) {

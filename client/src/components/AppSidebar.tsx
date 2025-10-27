@@ -10,7 +10,7 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, MessageCircle, Users } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const menuItems = [
@@ -36,6 +36,14 @@ const menuItems = [
   },
 ];
 
+const nodePulseItems = [
+  {
+    title: "Proposals",
+    url: "/proposals",
+    icon: Vote,
+  },
+];
+
 const secondaryItems = [
   {
     title: "Settings",
@@ -56,18 +64,36 @@ export default function AppSidebar() {
     <Sidebar data-testid="sidebar-main">
       <SidebarHeader className="p-6">
         <h2 className="text-xl font-bold" data-testid="text-app-title">
-          Civic Feedback
+          Civic Platform
         </h2>
-        <p className="text-xs text-muted-foreground">Community Engagement Platform</p>
+        <p className="text-xs text-muted-foreground">Feedback + Democracy</p>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>Feedback Collection</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={location === item.url}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
+                      <item.icon className="w-4 h-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>NodePulse Democracy</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {nodePulseItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={location.startsWith(item.url)}>
                     <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
                       <item.icon className="w-4 h-4" />
                       <span>{item.title}</span>

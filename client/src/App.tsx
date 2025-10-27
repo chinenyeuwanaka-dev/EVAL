@@ -12,6 +12,8 @@ import Feedback from "@/pages/Feedback";
 import Insights from "@/pages/Insights";
 import Sources from "@/pages/Sources";
 import Settings from "@/pages/Settings";
+import Proposals from "@/pages/Proposals";
+import ProposalDetail from "@/pages/ProposalDetail";
 import NotFound from "@/pages/not-found";
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -64,6 +66,16 @@ function Router() {
       <Route path="/settings">
         <DashboardLayout>
           <Settings />
+        </DashboardLayout>
+      </Route>
+      <Route path="/proposals">
+        <DashboardLayout>
+          <Proposals />
+        </DashboardLayout>
+      </Route>
+      <Route path="/proposals/:id">
+        <DashboardLayout>
+          <ProposalDetail />
         </DashboardLayout>
       </Route>
       <Route component={NotFound} />
