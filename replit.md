@@ -2,13 +2,15 @@
 
 ## Overview
 
-This is a comprehensive civic engagement platform combining two powerful systems:
+This is a comprehensive civic engagement platform combining three powerful systems:
 
 1. **Feedback Collection**: Multi-channel feedback collection (web forms, SMS, WhatsApp, social media) with AI-powered sentiment analysis to track community sentiment across regions and topics.
 
 2. **NodePulse Democracy**: Deliberative democracy platform featuring proposals with multiple voting systems (approval, ranked-choice, pairwise), argument mapping with pros/cons and support/rebuttal links, real-time consensus meters, AI-powered discussion summarization, and time-boxed deliberation rooms.
 
-The platform emphasizes data clarity, accessibility, and efficient information processing to help civic organizations make data-driven decisions, facilitate structured deliberation, and respond to community needs effectively.
+3. **M&E Metrics (Monitoring & Evaluation)**: Real-time calculation of key performance indicators from citizen feedback data, tracking engagement, efficiency, and resolution quality with multi-dimensional filtering (demographics, geography, channels, topics). Exposes metrics via REST API for generating live dashboards and assessing social program impact.
+
+The platform emphasizes data clarity, accessibility, and efficient information processing to help civic organizations make data-driven decisions, facilitate structured deliberation, respond to community needs effectively, and measure their social impact.
 
 ## User Preferences
 
@@ -59,6 +61,7 @@ Preferred communication style: Simple, everyday language.
 - Routes organized in `/server/routes.ts`
 - Endpoints for feedback sources, feedback entries, insights, and analytics
 - Endpoints for NodePulse: proposals, arguments, voting, consensus, argument maps, deliberation rooms
+- Endpoints for M&E: indicators calculation, historical tracking, feedback status updates
 - Input validation using Zod schemas
 - Middleware for request logging and error handling
 
@@ -94,14 +97,18 @@ Preferred communication style: Simple, everyday language.
 - `votes`: User votes on proposals with voting type tracking
 - `deliberation_rooms`: Time-boxed discussion sessions for proposals
 
+**M&E Metrics Tables**:
+- `indicator_facts`: Historical tracking of computed M&E indicators with timestamps and filter dimensions
+
 **Data Models**:
-- Feedback includes: content, sentiment, sentiment score (-100 to 100), topics array, region, demographic data
+- Feedback includes: content, sentiment, sentiment score (-100 to 100), topics array, region, demographic data, **intent classification (request/complaint/suggestion/informational/question), M&E tracking fields (firstResponseAt, resolvedAt, resolutionStatus, satisfactionScore, slaTargetMinutes)**
 - Sources include: name, type, active status, channel-specific configuration (JSON)
 - Insights include: type (topic/sentiment/trend/regional), structured data (JSON), confidence score
 - Proposals include: title, description, voting type (approval/ranked-choice/pairwise), status (draft/active/closed)
 - Arguments include: proposal reference, content, stance (pro/con), author name, upvote count
 - Votes include: proposal reference, voter identifier, vote value, voting type
 - Deliberation rooms include: proposal reference, start/end times, participant count, room status
+- Indicator facts include: indicator code, value, unit, timestamp, filter dimensions (gender, age, region, channel, topic), metadata (JSON)
 
 ### Authentication and Authorization
 
@@ -118,8 +125,10 @@ Preferred communication style: Simple, everyday language.
   - Sentiment classification (positive/neutral/negative)
   - Sentiment score (-100 to 100 scale)
   - Topic extraction (1-5 key themes like "parks", "roads", "safety")
+  - **Intent classification (request/complaint/suggestion/informational/question)**
   - Optional summary generation
 - Fallback to simple pattern matching when OpenAI API not configured
+- **Keyword-based fallback for intent classification when AI unavailable**
 - Results stored directly in feedback table for quick retrieval
 
 **Discussion Summarization**: OpenAI GPT-4o-mini integration
@@ -137,6 +146,74 @@ Preferred communication style: Simple, everyday language.
 - Background/manual processing triggers sentiment analysis
 - Analysis results update feedback record with sentiment data
 - Processed flag (processed=1) prevents re-analysis
+
+### M&E Metrics & Indicators
+
+**Core Metrics**: The platform calculates 5 key performance indicators:
+
+1. **ENG-01: Feedback Volume** (count)
+   - Tracks total number of unique feedback entries
+   - Measures community engagement and participation levels
+
+2. **ENG-02: Actionable Feedback Rate** (percentage)
+   - Calculates percentage of feedback requiring action (requests, complaints, suggestions)
+   - Filters out informational feedback to focus on actionable items
+   - Based on AI-classified intent field
+
+3. **EFF-01: Average Time to First Response** (minutes)
+   - Measures efficiency of initial response to citizen feedback
+   - Tracks time from feedback creation to firstResponseAt
+   - Only includes responded feedback in calculation
+
+4. **RES-01: Resolution Rate Within SLA** (percentage)
+   - Tracks percentage of feedback resolved within target SLA timeframe
+   - Compares resolution time against slaTargetMinutes
+   - Measures service delivery compliance
+
+5. **RES-02: Resolution Quality Score** (0-100 scale)
+   - Aggregates citizen satisfaction ratings for resolved feedback
+   - Uses satisfactionScore field when available
+   - Falls back to sentiment score as proxy when satisfaction not provided
+
+**Multi-Dimensional Filtering**: All indicators support filtering by:
+- **Demographics**: gender, age group
+- **Geography**: region
+- **Channels**: web_form, sms, whatsapp, social_media
+- **Topics**: extracted topic keywords
+- **Time Period**: periodStart, periodEnd date range
+
+**API Endpoints**:
+
+GET `/api/indicators` - Compute real-time M&E metrics
+- Query params: gender, ageGroup, region, channel, topic, periodStart, periodEnd
+- Returns: All 5 indicators with values, units, metadata, and computed timestamps
+- Response structure: `{ feedbackVolume, actionableRate, avgResponseTime, slaComplianceRate, qualityScore }`
+
+GET `/api/indicators/history` - Fetch historical indicator snapshots
+- Same filtering params as /api/indicators
+- Returns: Array of saved indicator_facts records with timestamps
+- Enables trend analysis and historical reporting
+
+PATCH `/api/feedback/:id/response` - Record first response time
+- Body: `{ firstResponseAt?: Date }` (defaults to now)
+- Updates feedback with response timestamp for EFF-01 calculation
+
+PATCH `/api/feedback/:id/resolution` - Mark feedback as resolved
+- Body: `{ resolvedAt?: Date, satisfactionScore?: number }`
+- Records resolution time and optional satisfaction rating (0-100)
+- Used for RES-01 and RES-02 calculations
+
+PATCH `/api/feedback/:id/status` - Update resolution status
+- Body: `{ status: 'open' | 'responded' | 'resolved' | 'closed' }`
+- Updates resolutionStatus field for workflow tracking
+
+**Use Cases**:
+- Generate live M&E dashboards showing program performance
+- Track social program impact across different demographics
+- Monitor service delivery compliance with SLA targets
+- Assess citizen satisfaction with government services
+- Identify geographic areas or topics needing attention
+- Export historical data for quarterly/annual reporting
 
 ## External Dependencies
 
