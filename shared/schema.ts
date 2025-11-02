@@ -72,6 +72,22 @@ export const indicatorFacts = pgTable("indicator_facts", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// M&E Evaluation Documents Table
+// Stores policy documents, legislation, and program files for evaluation
+export const evaluationDocuments = pgTable("evaluation_documents", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 200 }).notNull(), // Document title
+  documentType: varchar("document_type", { length: 50 }).notNull(), // 'policy', 'legislation', 'program', 'report'
+  description: text("description"), // Optional description
+  fileUrl: text("file_url"), // URL or path to the document
+  fileName: varchar("file_name", { length: 255 }).notNull(), // Original filename
+  fileSize: integer("file_size"), // File size in bytes
+  uploadedBy: varchar("uploaded_by", { length: 100 }), // Who uploaded it
+  tags: text("tags").array(), // Tags for categorization
+  status: varchar("status", { length: 50 }).default("active"), // 'active', 'archived'
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Insert schemas
 export const insertFeedbackSourceSchema = createInsertSchema(feedbackSources).omit({
   id: true,
@@ -105,6 +121,11 @@ export const insertIndicatorFactSchema = createInsertSchema(indicatorFacts).omit
   computedAt: true,
 });
 
+export const insertEvaluationDocumentSchema = createInsertSchema(evaluationDocuments).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertFeedbackSource = z.infer<typeof insertFeedbackSourceSchema>;
 export type FeedbackSource = typeof feedbackSources.$inferSelect;
@@ -120,6 +141,9 @@ export type Consent = typeof consent.$inferSelect;
 
 export type InsertIndicatorFact = z.infer<typeof insertIndicatorFactSchema>;
 export type IndicatorFact = typeof indicatorFacts.$inferSelect;
+
+export type InsertEvaluationDocument = z.infer<typeof insertEvaluationDocumentSchema>;
+export type EvaluationDocument = typeof evaluationDocuments.$inferSelect;
 
 // Analytics types
 export type SentimentSummary = {
