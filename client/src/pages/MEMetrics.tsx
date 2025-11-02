@@ -208,6 +208,93 @@ export default function MEMetrics() {
       </div>
 
       <div className="p-6 md:p-8 space-y-8">
+        <Card className="bg-gradient-to-br from-blue-500/5 to-purple-500/5 border-2 border-primary/20">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <MessageCircle className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">How to Use This Dashboard</CardTitle>
+                <CardDescription>Follow these simple steps to understand community impact</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
+                    1
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">View Overall Impact</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Scroll down to see the 5 colorful metric cards showing how we're serving your community
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold text-sm">
+                    2
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">Filter By Your Area</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Use the dropdowns below to see metrics specific to your neighborhood or demographic group
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm">
+                    3
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">Read Each Metric</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Each card has a heart icon box explaining what the number means for you
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm">
+                    4
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">Check the Visual Chart</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      See a quick visual summary in the bar chart showing key performance areas
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-pink-600 text-white flex items-center justify-center font-bold text-sm">
+                    5
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">Share Your Thoughts</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Have ideas on how we can improve? Use the Feedback page to let us know!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 mt-4">
+                  <p className="text-xs font-medium text-center">
+                    💡 Tip: Bookmark this page to track our progress over time
+                  </p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="border-2">
           <CardHeader>
             <div className="flex items-center justify-between">
