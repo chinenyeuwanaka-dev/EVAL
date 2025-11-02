@@ -78,6 +78,7 @@ export const evaluationDocuments = pgTable("evaluation_documents", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 200 }).notNull(), // Document title
   documentType: varchar("document_type", { length: 50 }).notNull(), // 'policy', 'legislation', 'program', 'report'
+  sector: varchar("sector", { length: 50 }).notNull().default("health"), // 'health', 'food_security', 'agriculture', 'education'
   description: text("description"), // Optional description
   fileUrl: text("file_url"), // URL or path to the document
   fileName: varchar("file_name", { length: 255 }).notNull(), // Original filename
@@ -218,6 +219,7 @@ export const proposals = pgTable("proposals", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 200 }).notNull(),
   description: text("description").notNull(),
+  sector: varchar("sector", { length: 50 }).notNull().default("health"), // 'health', 'food_security', 'agriculture', 'education'
   status: varchar("status", { length: 50 }).notNull().default("active"), // 'draft', 'active', 'closed', 'implemented'
   creatorName: varchar("creator_name", { length: 100 }),
   votingType: varchar("voting_type", { length: 50 }).notNull().default("approval"), // 'approval', 'ranked', 'pairwise'

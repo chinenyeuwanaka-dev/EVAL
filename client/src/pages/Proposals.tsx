@@ -16,6 +16,7 @@ import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, TrendingUp, MessageSquare, Users, CheckCircle2 } from "lucide-react";
+import { getSectorConfig, getSectorBadgeClasses } from "@/lib/sectorColors";
 
 const proposalFormSchema = insertProposalSchema.extend({
   title: z.string().min(5, "Title must be at least 5 characters"),
@@ -38,6 +39,7 @@ export default function Proposals() {
     defaultValues: {
       title: "",
       description: "",
+      sector: "health",
       status: "active",
       votingType: "approval",
       creatorName: "",
@@ -141,6 +143,30 @@ export default function Proposals() {
 
                 <FormField
                   control={form.control}
+                  name="sector"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sector</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-sector">
+                            <SelectValue placeholder="Select sector" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="health">Health</SelectItem>
+                          <SelectItem value="food_security">Food Security</SelectItem>
+                          <SelectItem value="agriculture">Agriculture</SelectItem>
+                          <SelectItem value="education">Education</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="votingType"
                   render={({ field }) => (
                     <FormItem>
@@ -230,9 +256,17 @@ export default function Proposals() {
               <CardHeader>
                 <div className="flex justify-between items-start gap-2 mb-2">
                   <CardTitle className="text-lg line-clamp-2">{proposal.title}</CardTitle>
-                  <Badge className={getStatusColor(proposal.status)} variant="outline">
-                    {proposal.status}
-                  </Badge>
+                  <div className="flex gap-2 flex-shrink-0">
+                    <Badge 
+                      variant="outline" 
+                      className={`text-xs border ${getSectorBadgeClasses(proposal.sector || "health")}`}
+                    >
+                      {getSectorConfig(proposal.sector || "health").label}
+                    </Badge>
+                    <Badge className={getStatusColor(proposal.status)} variant="outline">
+                      {proposal.status}
+                    </Badge>
+                  </div>
                 </div>
                 <CardDescription className="line-clamp-2">
                   {proposal.description}

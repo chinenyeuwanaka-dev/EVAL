@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { MEIndicators, EvaluationDocument } from "@shared/schema";
+import { getSectorConfig, getSectorBadgeClasses } from "@/lib/sectorColors";
 import {
   BarChart as RechartsBarChart,
   Bar,
@@ -73,10 +74,12 @@ export default function MEMetrics() {
   const [selectedRegion, setSelectedRegion] = useState<string>("all");
   const [selectedGender, setSelectedGender] = useState<string>("all");
   const [selectedChannel, setSelectedChannel] = useState<string>("all");
+  const [selectedSector, setSelectedSector] = useState<string>("all");
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [uploadForm, setUploadForm] = useState({
     title: "",
     documentType: "policy",
+    sector: "health",
     description: "",
     fileName: "",
     uploadedBy: "",
@@ -116,7 +119,7 @@ export default function MEMetrics() {
         description: "Document uploaded successfully",
       });
       setUploadDialogOpen(false);
-      setUploadForm({ title: "", documentType: "policy", description: "", fileName: "", uploadedBy: "", fileUrl: "" });
+      setUploadForm({ title: "", documentType: "policy", sector: "health", description: "", fileName: "", uploadedBy: "", fileUrl: "" });
       setSelectedFile(null);
     },
     onError: () => {
@@ -554,6 +557,23 @@ export default function MEMetrics() {
                       </Select>
                     </div>
                     <div className="space-y-2">
+                      <Label htmlFor="sector">Sector *</Label>
+                      <Select
+                        value={uploadForm.sector}
+                        onValueChange={(value) => setUploadForm({ ...uploadForm, sector: value })}
+                      >
+                        <SelectTrigger id="sector" data-testid="select-doc-sector">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="health">Health</SelectItem>
+                          <SelectItem value="food_security">Food Security</SelectItem>
+                          <SelectItem value="agriculture">Agriculture</SelectItem>
+                          <SelectItem value="education">Education</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
                       <Label htmlFor="file">Select File *</Label>
                       <Input
                         id="file"
@@ -635,8 +655,14 @@ export default function MEMetrics() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-semibold text-sm truncate">{doc.title}</h4>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <Badge variant="outline" className="text-xs">{doc.documentType}</Badge>
+                          <Badge 
+                            variant="outline" 
+                            className={`text-xs border ${getSectorBadgeClasses(doc.sector || "health")}`}
+                          >
+                            {getSectorConfig(doc.sector || "health").label}
+                          </Badge>
                           <span className="text-xs text-muted-foreground">{doc.fileName}</span>
                         </div>
                         {doc.description && (

@@ -17,6 +17,7 @@ import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { ThumbsUp, MessageSquare, ArrowRight, CheckCircle2, XCircle, Users } from "lucide-react";
+import { getSectorConfig, getSectorBadgeClasses } from "@/lib/sectorColors";
 
 const argumentFormSchema = insertArgumentSchema.extend({
   content: z.string().min(10, "Argument must be at least 10 characters"),
@@ -139,9 +140,17 @@ export default function ProposalDetail() {
             </h1>
             <p className="text-muted-foreground">{proposal.description}</p>
           </div>
-          <Badge className="ml-4">
-            {proposal.status}
-          </Badge>
+          <div className="flex gap-2 ml-4 flex-shrink-0">
+            <Badge 
+              variant="outline" 
+              className={`border ${getSectorBadgeClasses(proposal.sector || "health")}`}
+            >
+              {getSectorConfig(proposal.sector || "health").label}
+            </Badge>
+            <Badge>
+              {proposal.status}
+            </Badge>
+          </div>
         </div>
 
         {/* Consensus Meter */}
