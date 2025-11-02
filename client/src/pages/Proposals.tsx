@@ -82,7 +82,7 @@ export default function Proposals() {
             Community Proposals
           </h1>
           <p className="text-muted-foreground">
-            Participate in democratic decision-making through evidence-based discussion
+            Shape your community's future—deliberate on proposals, weigh evidence, and make decisions together democratically.
           </p>
         </div>
 

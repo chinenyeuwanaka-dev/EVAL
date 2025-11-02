@@ -15,7 +15,7 @@ export default function Settings() {
     <div className="p-6 space-y-6 max-w-4xl" data-testid="page-settings">
       <div>
         <h1 className="text-4xl font-semibold" data-testid="text-page-title">Settings</h1>
-        <p className="text-muted-foreground mt-2">Manage platform configuration and preferences</p>
+        <p className="text-muted-foreground mt-2">Customize how the platform works for you—configure alerts, notifications, and analysis preferences.</p>
       </div>
 
       <Card className="p-6">

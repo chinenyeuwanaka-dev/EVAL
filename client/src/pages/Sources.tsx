@@ -24,7 +24,7 @@ export default function Sources() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-semibold" data-testid="text-page-title">Feedback Sources</h1>
-          <p className="text-muted-foreground mt-2">Manage feedback collection channels</p>
+          <p className="text-muted-foreground mt-2">Connect with your community where they are—manage channels to ensure every voice can be heard.</p>
         </div>
         <Button data-testid="button-add-source">
           <Plus className="w-4 h-4 mr-2" />

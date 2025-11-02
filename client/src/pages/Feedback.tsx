@@ -101,7 +101,7 @@ export default function FeedbackPage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-4xl font-semibold" data-testid="text-page-title">Feedback</h1>
-            <p className="text-muted-foreground mt-2">Browse and analyze community feedback</p>
+            <p className="text-muted-foreground mt-2">Every voice matters. Browse, submit, and respond to feedback to build stronger community connections.</p>
           </div>
           <div className="flex gap-2">
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

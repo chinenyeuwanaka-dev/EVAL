@@ -126,7 +126,7 @@ export default function Dashboard() {
     <div className="p-6 space-y-6" data-testid="page-dashboard">
       <div>
         <h1 className="text-4xl font-semibold" data-testid="text-page-title">Dashboard</h1>
-        <p className="text-muted-foreground mt-2">Overview of community feedback and engagement</p>
+        <p className="text-muted-foreground mt-2">Real-time overview of community sentiment helps you understand public needs and identify emerging issues quickly.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

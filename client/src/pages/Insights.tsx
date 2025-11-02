@@ -55,7 +55,7 @@ export default function Insights() {
     <div className="p-6 space-y-6" data-testid="page-insights">
       <div>
         <h1 className="text-4xl font-semibold" data-testid="text-page-title">AI Insights</h1>
-        <p className="text-muted-foreground mt-2">Automated analysis and trends from community feedback</p>
+        <p className="text-muted-foreground mt-2">AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
       </div>
 
       <div className="space-y-4">
