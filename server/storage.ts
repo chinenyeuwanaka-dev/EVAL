@@ -4,6 +4,7 @@ import {
   feedbackSources, 
   insights, 
   consent,
+  indicatorFacts,
   proposals,
   proposalArguments,
   argLinks,
@@ -18,10 +19,15 @@ import {
   type InsertFeedbackSource,
   type InsertInsight,
   type InsertConsent,
+  type IndicatorFact,
+  type InsertIndicatorFact,
   type DashboardStats,
   type SentimentSummary,
   type RegionalStats,
   type TopicCount,
+  type IndicatorFilters,
+  type IndicatorResult,
+  type MEIndicators,
   type Proposal,
   type InsertProposal,
   type Argument,
@@ -52,9 +58,13 @@ export interface IStorage {
   getFeedback(id: number): Promise<Feedback | undefined>;
   getAllFeedback(limit?: number): Promise<Feedback[]>;
   getUnprocessedFeedback(): Promise<Feedback[]>;
-  updateFeedbackAnalysis(id: number, sentiment: string, sentimentScore: number, topics: string[]): Promise<void>;
+  updateFeedbackAnalysis(id: number, sentiment: string, sentimentScore: number, topics: string[], intent: string): Promise<void>;
   markFeedbackProcessed(id: number): Promise<void>;
   getFeedbackByRegion(region: string): Promise<Feedback[]>;
+  // M&E: Update feedback status for tracking metrics
+  updateFeedbackResponse(id: number, firstResponseAt: Date): Promise<void>;
+  updateFeedbackResolution(id: number, resolvedAt: Date, satisfactionScore?: number): Promise<void>;
+  updateFeedbackStatus(id: number, status: string): Promise<void>;
 
   // Insights
   createInsight(insightData: InsertInsight): Promise<Insight>;
@@ -70,6 +80,11 @@ export interface IStorage {
   getSentimentDistribution(): Promise<SentimentSummary>;
   getRegionalStats(): Promise<RegionalStats[]>;
   getTopTopics(limit?: number): Promise<TopicCount[]>;
+
+  // M&E: Indicator calculation methods
+  calculateIndicators(filters: IndicatorFilters): Promise<MEIndicators>;
+  saveIndicatorFact(fact: InsertIndicatorFact): Promise<IndicatorFact>;
+  getIndicatorFacts(filters: IndicatorFilters): Promise<IndicatorFact[]>;
 
   // NodePulse - Proposals
   createProposal(proposalData: InsertProposal): Promise<Proposal>;
@@ -149,11 +164,12 @@ export class DatabaseStorage implements IStorage {
     id: number,
     sentiment: string,
     sentimentScore: number,
-    topics: string[]
+    topics: string[],
+    intent: string
   ): Promise<void> {
     await db
       .update(feedback)
-      .set({ sentiment, sentimentScore, topics })
+      .set({ sentiment, sentimentScore, topics, intent })
       .where(eq(feedback.id, id));
   }
 
@@ -163,6 +179,32 @@ export class DatabaseStorage implements IStorage {
 
   async getFeedbackByRegion(region: string): Promise<Feedback[]> {
     return await db.select().from(feedback).where(eq(feedback.region, region));
+  }
+
+  // M&E: Update feedback status for tracking metrics
+  async updateFeedbackResponse(id: number, firstResponseAt: Date): Promise<void> {
+    await db
+      .update(feedback)
+      .set({ firstResponseAt, resolutionStatus: "responded" })
+      .where(eq(feedback.id, id));
+  }
+
+  async updateFeedbackResolution(id: number, resolvedAt: Date, satisfactionScore?: number): Promise<void> {
+    await db
+      .update(feedback)
+      .set({ 
+        resolvedAt, 
+        resolutionStatus: "resolved",
+        satisfactionScore: satisfactionScore ?? null
+      })
+      .where(eq(feedback.id, id));
+  }
+
+  async updateFeedbackStatus(id: number, status: string): Promise<void> {
+    await db
+      .update(feedback)
+      .set({ resolutionStatus: status })
+      .where(eq(feedback.id, id));
   }
 
   // Insights
@@ -279,6 +321,185 @@ export class DatabaseStorage implements IStorage {
       .map(([topic, count]) => ({ topic, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, limit);
+  }
+
+  // M&E: Indicator Calculation Methods
+  
+  /**
+   * Calculate all M&E indicators with optional filtering
+   * ENG-01: Feedback volume (unique count)
+   * ENG-02: Actionable feedback rate (% request/complaint/suggestion)
+   * EFF-01: Avg time to first response (minutes)
+   * RES-01: Resolution rate within SLA (%)
+   * RES-02: Resolution quality score (avg satisfaction or sentiment proxy)
+   */
+  async calculateIndicators(filters: IndicatorFilters): Promise<MEIndicators> {
+    const now = new Date();
+    const periodStart = filters.periodStart || new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000); // Default: 30 days ago
+    const periodEnd = filters.periodEnd || now;
+
+    // Build WHERE conditions based on filters
+    const conditions: any[] = [
+      sql`${feedback.createdAt} >= ${periodStart}`,
+      sql`${feedback.createdAt} <= ${periodEnd}`,
+    ];
+
+    if (filters.region) conditions.push(eq(feedback.region, filters.region));
+    if (filters.gender) conditions.push(sql`${feedback.demographic}->>'gender' = ${filters.gender}`);
+    if (filters.ageGroup) conditions.push(sql`${feedback.demographic}->>'ageGroup' = ${filters.ageGroup}`);
+    if (filters.topic) conditions.push(sql`${filters.topic} = ANY(${feedback.topics})`);
+    
+    // For channel filter, join with sources
+    let baseQuery = db.select().from(feedback);
+    if (filters.channel) {
+      const sourcesWithChannel = await db
+        .select()
+        .from(feedbackSources)
+        .where(eq(feedbackSources.type, filters.channel));
+      const sourceIds = sourcesWithChannel.map(s => s.id);
+      if (sourceIds.length > 0) {
+        conditions.push(inArray(feedback.sourceId, sourceIds));
+      }
+    }
+
+    const filteredFeedback = await baseQuery.where(and(...conditions));
+
+    // ENG-01: Unique feedback volume
+    const feedbackVolume: IndicatorResult = {
+      code: 'ENG-01',
+      name: 'Unique Feedback Volume',
+      value: filteredFeedback.length,
+      unit: 'count',
+      filters,
+      metadata: { sampleSize: filteredFeedback.length },
+      computedAt: now,
+    };
+
+    // ENG-02: Actionable feedback rate
+    const actionableIntents = ['request', 'complaint', 'suggestion'];
+    const actionableFeedback = filteredFeedback.filter(f => 
+      f.intent && actionableIntents.includes(f.intent)
+    );
+    const actionableRate: IndicatorResult = {
+      code: 'ENG-02',
+      name: 'Actionable Feedback Rate',
+      value: filteredFeedback.length > 0 
+        ? Math.round((actionableFeedback.length / filteredFeedback.length) * 100)
+        : 0,
+      unit: 'percentage',
+      filters,
+      metadata: { 
+        total: filteredFeedback.length,
+        actionable: actionableFeedback.length,
+      },
+      computedAt: now,
+    };
+
+    // EFF-01: Average time to first response (in minutes)
+    const respondedFeedback = filteredFeedback.filter(f => f.firstResponseAt);
+    let avgResponseMinutes = 0;
+    if (respondedFeedback.length > 0) {
+      const totalMinutes = respondedFeedback.reduce((sum, f) => {
+        const created = new Date(f.createdAt).getTime();
+        const responded = new Date(f.firstResponseAt!).getTime();
+        return sum + ((responded - created) / 1000 / 60); // Convert ms to minutes
+      }, 0);
+      avgResponseMinutes = Math.round(totalMinutes / respondedFeedback.length);
+    }
+    const avgResponseTime: IndicatorResult = {
+      code: 'EFF-01',
+      name: 'Average Time to First Response',
+      value: avgResponseMinutes,
+      unit: 'minutes',
+      filters,
+      metadata: { 
+        responded: respondedFeedback.length,
+        total: filteredFeedback.length,
+      },
+      computedAt: now,
+    };
+
+    // RES-01: Resolution rate within SLA
+    const resolvedFeedback = filteredFeedback.filter(f => f.resolvedAt);
+    const resolvedWithinSLA = resolvedFeedback.filter(f => {
+      const created = new Date(f.createdAt).getTime();
+      const resolved = new Date(f.resolvedAt!).getTime();
+      const actualMinutes = (resolved - created) / 1000 / 60;
+      const slaTarget = f.slaTargetMinutes || 1440; // Default 24 hours
+      return actualMinutes <= slaTarget;
+    });
+    const slaComplianceRate: IndicatorResult = {
+      code: 'RES-01',
+      name: 'Resolution Rate Within SLA',
+      value: resolvedFeedback.length > 0
+        ? Math.round((resolvedWithinSLA.length / resolvedFeedback.length) * 100)
+        : 0,
+      unit: 'percentage',
+      filters,
+      metadata: { 
+        resolved: resolvedFeedback.length,
+        withinSLA: resolvedWithinSLA.length,
+      },
+      computedAt: now,
+    };
+
+    // RES-02: Resolution quality score (satisfaction or sentiment proxy)
+    const feedbackWithQuality = filteredFeedback.filter(f => 
+      f.satisfactionScore !== null && f.satisfactionScore !== undefined ||
+      (f.sentimentScore !== null && f.sentimentScore !== undefined)
+    );
+    let avgQuality = 0;
+    if (feedbackWithQuality.length > 0) {
+      const totalQuality = feedbackWithQuality.reduce((sum, f) => {
+        // Use satisfactionScore if available, else map sentiment score (-100 to 100) to (0 to 100)
+        const score = f.satisfactionScore ?? ((f.sentimentScore || 0) + 100) / 2;
+        return sum + score;
+      }, 0);
+      avgQuality = Math.round(totalQuality / feedbackWithQuality.length);
+    }
+    const qualityScore: IndicatorResult = {
+      code: 'RES-02',
+      name: 'Resolution Quality Score',
+      value: avgQuality,
+      unit: 'score',
+      filters,
+      metadata: { 
+        withQualityData: feedbackWithQuality.length,
+        total: filteredFeedback.length,
+      },
+      computedAt: now,
+    };
+
+    return {
+      feedbackVolume,
+      actionableRate,
+      avgResponseTime,
+      slaComplianceRate,
+      qualityScore,
+    };
+  }
+
+  async saveIndicatorFact(fact: InsertIndicatorFact): Promise<IndicatorFact> {
+    const [saved] = await db.insert(indicatorFacts).values(fact).returning();
+    return saved;
+  }
+
+  async getIndicatorFacts(filters: IndicatorFilters): Promise<IndicatorFact[]> {
+    const conditions: any[] = [];
+    
+    if (filters.gender) conditions.push(eq(indicatorFacts.gender, filters.gender));
+    if (filters.ageGroup) conditions.push(eq(indicatorFacts.ageGroup, filters.ageGroup));
+    if (filters.region) conditions.push(eq(indicatorFacts.region, filters.region));
+    if (filters.channel) conditions.push(eq(indicatorFacts.channel, filters.channel));
+    if (filters.topic) conditions.push(eq(indicatorFacts.topic, filters.topic));
+    if (filters.periodStart) conditions.push(sql`${indicatorFacts.periodStart} >= ${filters.periodStart}`);
+    if (filters.periodEnd) conditions.push(sql`${indicatorFacts.periodEnd} <= ${filters.periodEnd}`);
+
+    if (conditions.length > 0) {
+      return await db.select().from(indicatorFacts).where(and(...conditions)).orderBy(desc(indicatorFacts.computedAt));
+    }
+    
+    return await db.select().from(indicatorFacts).orderBy(desc(indicatorFacts.computedAt)).limit(100);
   }
 
   // NodePulse - Proposals

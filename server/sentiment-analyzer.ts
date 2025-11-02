@@ -13,6 +13,8 @@ export type SentimentAnalysisResult = {
   sentimentScore: number; // -100 to 100
   topics: string[];
   summary?: string;
+  // M&E: Intent classification for actionable feedback rate (ENG-02)
+  intent: "request" | "complaint" | "suggestion" | "informational" | "question";
 };
 
 export async function analyzeFeedback(content: string): Promise<SentimentAnalysisResult> {
@@ -32,9 +34,11 @@ export async function analyzeFeedback(content: string): Promise<SentimentAnalysi
           - sentiment: "positive", "neutral", or "negative"
           - sentimentScore: a number from -100 (very negative) to 100 (very positive)
           - topics: an array of 1-5 key topics or themes (e.g., ["parks", "transportation", "safety"])
+          - intent: classify as "request" (asking for something), "complaint" (reporting problem), "suggestion" (proposing improvement), "informational" (sharing info), or "question" (seeking clarification)
           - summary: a brief 1-sentence summary (optional)
           
-          Focus on extracting civic engagement themes like infrastructure, public services, community programs, safety, environment, etc.`,
+          Focus on extracting civic engagement themes like infrastructure, public services, community programs, safety, environment, etc.
+          Intent classification is critical for M&E metrics - be precise about whether feedback is actionable (request/complaint/suggestion) or informational.`,
         },
         {
           role: "user",
@@ -57,6 +61,7 @@ export async function analyzeFeedback(content: string): Promise<SentimentAnalysi
       sentimentScore: parsed.sentimentScore || 0,
       topics: Array.isArray(parsed.topics) ? parsed.topics : [],
       summary: parsed.summary,
+      intent: parsed.intent || "informational",
     };
   } catch (error) {
     console.error("Error analyzing feedback with OpenAI:", error);
@@ -105,9 +110,31 @@ function simpleAnalysis(content: string): SentimentAnalysisResult {
     }
   });
   
+  // Classify intent for M&E actionable feedback rate (ENG-02)
+  let intent: "request" | "complaint" | "suggestion" | "informational" | "question" = "informational";
+  
+  // Question indicators
+  const questionWords = ["?", "how", "what", "when", "where", "why", "who", "which", "could you"];
+  if (questionWords.some(word => lowerContent.includes(word))) {
+    intent = "question";
+  }
+  // Request indicators (asking for something)
+  else if (lowerContent.match(/\b(need|want|request|please|would like|can you|could you|asking for)\b/)) {
+    intent = "request";
+  }
+  // Complaint indicators (reporting problem)
+  else if (lowerContent.match(/\b(broken|not working|problem|issue|concern|disappointed|failed|wrong|bad)\b/)) {
+    intent = "complaint";
+  }
+  // Suggestion indicators (proposing improvement)
+  else if (lowerContent.match(/\b(suggest|recommend|propose|should|could|might|improve|consider|idea|better if)\b/)) {
+    intent = "suggestion";
+  }
+  
   return {
     sentiment,
     sentimentScore: score,
     topics: topics.length > 0 ? topics : ["general feedback"],
+    intent,
   };
 }

@@ -11,7 +11,8 @@ import {
   insertArgLinkSchema,
   insertVoteSchema,
   insertDeliberationRoomSchema,
-  insertRoomMessageSchema
+  insertRoomMessageSchema,
+  type IndicatorFilters
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -101,7 +102,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             newFeedback.id,
             analysis.sentiment,
             analysis.sentimentScore,
-            analysis.topics
+            analysis.topics,
+            analysis.intent
           );
           await storage.markFeedbackProcessed(newFeedback.id);
           
@@ -145,7 +147,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             item.id,
             analysis.sentiment,
             analysis.sentimentScore,
-            analysis.topics
+            analysis.topics,
+            analysis.intent
           );
           await storage.markFeedbackProcessed(item.id);
           
@@ -233,6 +236,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching insights:", error);
       res.status(500).json({ error: "Failed to fetch insights" });
+    }
+  });
+
+  // M&E: Monitoring & Evaluation Indicators
+  /**
+   * GET /api/indicators - Compute and return all M&E metrics
+   * Query params for filtering:
+   *   - gender: Filter by demographic gender
+   *   - ageGroup: Filter by demographic age group
+   *   - region: Filter by geographic region
+   *   - channel: Filter by feedback channel (web_form, sms, whatsapp, social_media)
+   *   - topic: Filter by feedback topic
+   *   - periodStart: ISO date string for period start
+   *   - periodEnd: ISO date string for period end
+   * 
+   * Returns computed indicators:
+   *   - ENG-01: Feedback volume (count)
+   *   - ENG-02: Actionable feedback rate (%)
+   *   - EFF-01: Avg time to first response (minutes)
+   *   - RES-01: Resolution rate within SLA (%)
+   *   - RES-02: Resolution quality score (0-100)
+   */
+  app.get("/api/indicators", async (req, res) => {
+    try {
+      const filters: IndicatorFilters = {
+        gender: req.query.gender as string | undefined,
+        ageGroup: req.query.ageGroup as string | undefined,
+        region: req.query.region as string | undefined,
+        channel: req.query.channel as string | undefined,
+        topic: req.query.topic as string | undefined,
+        periodStart: req.query.periodStart ? new Date(req.query.periodStart as string) : undefined,
+        periodEnd: req.query.periodEnd ? new Date(req.query.periodEnd as string) : undefined,
+      };
+
+      const indicators = await storage.calculateIndicators(filters);
+      res.json(indicators);
+    } catch (error) {
+      console.error("Error calculating indicators:", error);
+      res.status(500).json({ error: "Failed to calculate indicators" });
+    }
+  });
+
+  /**
+   * GET /api/indicators/history - Get historical indicator facts
+   * Same query params as /api/indicators for filtering
+   */
+  app.get("/api/indicators/history", async (req, res) => {
+    try {
+      const filters: IndicatorFilters = {
+        gender: req.query.gender as string | undefined,
+        ageGroup: req.query.ageGroup as string | undefined,
+        region: req.query.region as string | undefined,
+        channel: req.query.channel as string | undefined,
+        topic: req.query.topic as string | undefined,
+        periodStart: req.query.periodStart ? new Date(req.query.periodStart as string) : undefined,
+        periodEnd: req.query.periodEnd ? new Date(req.query.periodEnd as string) : undefined,
+      };
+
+      const facts = await storage.getIndicatorFacts(filters);
+      res.json(facts);
+    } catch (error) {
+      console.error("Error fetching indicator history:", error);
+      res.status(500).json({ error: "Failed to fetch indicator history" });
+    }
+  });
+
+  /**
+   * PATCH /api/feedback/:id/response - Mark feedback as responded
+   * Body: { firstResponseAt?: Date } (defaults to now)
+   */
+  app.patch("/api/feedback/:id/response", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const firstResponseAt = req.body.firstResponseAt ? new Date(req.body.firstResponseAt) : new Date();
+      
+      await storage.updateFeedbackResponse(id, firstResponseAt);
+      res.json({ success: true, message: "Feedback response time recorded" });
+    } catch (error) {
+      console.error("Error updating feedback response:", error);
+      res.status(500).json({ error: "Failed to update feedback response" });
+    }
+  });
+
+  /**
+   * PATCH /api/feedback/:id/resolution - Mark feedback as resolved
+   * Body: { resolvedAt?: Date, satisfactionScore?: number (0-100) }
+   */
+  app.patch("/api/feedback/:id/resolution", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const resolvedAt = req.body.resolvedAt ? new Date(req.body.resolvedAt) : new Date();
+      const satisfactionScore = req.body.satisfactionScore ? parseInt(req.body.satisfactionScore) : undefined;
+      
+      await storage.updateFeedbackResolution(id, resolvedAt, satisfactionScore);
+      res.json({ success: true, message: "Feedback resolution recorded" });
+    } catch (error) {
+      console.error("Error updating feedback resolution:", error);
+      res.status(500).json({ error: "Failed to update feedback resolution" });
+    }
+  });
+
+  /**
+   * PATCH /api/feedback/:id/status - Update feedback status
+   * Body: { status: 'open' | 'responded' | 'resolved' | 'closed' }
+   */
+  app.patch("/api/feedback/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!status || !['open', 'responded', 'resolved', 'closed'].includes(status)) {
+        return res.status(400).json({ error: "Invalid status. Must be one of: open, responded, resolved, closed" });
+      }
+      
+      await storage.updateFeedbackStatus(id, status);
+      res.json({ success: true, message: "Feedback status updated" });
+    } catch (error) {
+      console.error("Error updating feedback status:", error);
+      res.status(500).json({ error: "Failed to update feedback status" });
     }
   });
 
