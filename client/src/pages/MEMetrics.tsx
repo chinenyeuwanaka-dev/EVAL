@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart, TrendingUp, Clock, CheckCircle, Star, Users, Filter, Heart, MessageCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { BarChart, TrendingUp, Clock, CheckCircle, Star, Users, Filter, Heart, MessageCircle, Upload, Download, FileText, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import type { MEIndicators } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { MEIndicators, EvaluationDocument } from "@shared/schema";
 import {
   BarChart as RechartsBarChart,
   Bar,
@@ -63,9 +69,20 @@ function MetricCard({ title, code, value, unit, description, explanation, icon: 
 }
 
 export default function MEMetrics() {
+  const { toast } = useToast();
   const [selectedRegion, setSelectedRegion] = useState<string>("all");
   const [selectedGender, setSelectedGender] = useState<string>("all");
   const [selectedChannel, setSelectedChannel] = useState<string>("all");
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [uploadForm, setUploadForm] = useState({
+    title: "",
+    documentType: "policy",
+    description: "",
+    fileName: "",
+    uploadedBy: "",
+    fileUrl: "",
+  });
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const buildQueryString = () => {
     const params = new URLSearchParams();
@@ -83,6 +100,109 @@ export default function MEMetrics() {
       return response.json();
     },
   });
+
+  const { data: evaluationDocs = [] } = useQuery<EvaluationDocument[]>({
+    queryKey: ['/api/evaluation-documents'],
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest('POST', '/api/evaluation-documents', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/evaluation-documents'] });
+      toast({
+        title: "Success",
+        description: "Document uploaded successfully",
+      });
+      setUploadDialogOpen(false);
+      setUploadForm({ title: "", documentType: "policy", description: "", fileName: "", uploadedBy: "", fileUrl: "" });
+      setSelectedFile(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to upload document",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest('DELETE', `/api/evaluation-documents/${id}`, null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/evaluation-documents'] });
+      toast({
+        title: "Success",
+        description: "Document deleted successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete document",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      setUploadForm({ 
+        ...uploadForm, 
+        fileName: file.name,
+        fileUrl: `uploads/${file.name}`, // Simulated file path
+      });
+    }
+  };
+
+  const handleUploadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadForm.title || !uploadForm.uploadedBy || !selectedFile) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields and select a file",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // In a production system, you would upload the file to object storage here
+    // For now, we'll simulate this by storing metadata
+    const documentData = {
+      ...uploadForm,
+      fileName: selectedFile.name,
+      fileSize: selectedFile.size,
+      fileUrl: `uploads/${selectedFile.name}`, // Simulated storage path
+    };
+    
+    uploadMutation.mutate(documentData);
+  };
+
+  const handleDownloadReport = () => {
+    const reportData = {
+      generatedAt: new Date().toISOString(),
+      filters: { region: selectedRegion, gender: selectedGender, channel: selectedChannel },
+      metrics: indicators,
+    };
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `evaluation-report-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast({
+      title: "Success",
+      description: "Evaluation report downloaded successfully",
+    });
+  };
 
   const clearFilters = () => {
     setSelectedRegion("all");
@@ -193,7 +313,7 @@ export default function MEMetrics() {
             <p className="text-xl text-white/90 leading-relaxed">
               See how community feedback transforms into meaningful action and positive change
             </p>
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30">
                 <MessageCircle className="h-3 w-3 mr-1" />
                 Real-Time Metrics
@@ -202,6 +322,16 @@ export default function MEMetrics() {
                 <BarChart className="h-3 w-3 mr-1" />
                 Community Impact
               </Badge>
+              <Button
+                onClick={handleDownloadReport}
+                variant="default"
+                size="sm"
+                className="bg-white/90 text-black hover:bg-white border-white backdrop-blur-sm"
+                data-testid="button-download-report"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download Report
+              </Button>
             </div>
           </div>
         </div>
@@ -367,6 +497,166 @@ export default function MEMetrics() {
                 </Select>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-2 border-primary/30">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                <div>
+                  <CardTitle>Evaluation Documents</CardTitle>
+                  <CardDescription>Upload policies, legislation, and programs for evaluation</CardDescription>
+                </div>
+              </div>
+              <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button data-testid="button-upload-document">
+                    <Upload className="h-4 w-4 mr-2" />
+                    Upload Document
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[550px]">
+                  <DialogHeader>
+                    <DialogTitle>Upload Evaluation Document</DialogTitle>
+                    <DialogDescription>
+                      Upload policy documents, legislation, or program files for evaluation and impact assessment
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleUploadSubmit} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="title">Document Title *</Label>
+                      <Input
+                        id="title"
+                        value={uploadForm.title}
+                        onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
+                        placeholder="e.g., Community Safety Policy 2024"
+                        required
+                        data-testid="input-doc-title"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="documentType">Document Type *</Label>
+                      <Select
+                        value={uploadForm.documentType}
+                        onValueChange={(value) => setUploadForm({ ...uploadForm, documentType: value })}
+                      >
+                        <SelectTrigger id="documentType" data-testid="select-doc-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="policy">Policy</SelectItem>
+                          <SelectItem value="legislation">Legislation</SelectItem>
+                          <SelectItem value="program">Program</SelectItem>
+                          <SelectItem value="report">Report</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="file">Select File *</Label>
+                      <Input
+                        id="file"
+                        type="file"
+                        onChange={handleFileSelect}
+                        accept=".pdf,.doc,.docx,.txt"
+                        required
+                        data-testid="input-file"
+                        className="cursor-pointer"
+                      />
+                      {selectedFile && (
+                        <p className="text-xs text-muted-foreground">
+                          Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(2)} KB)
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="uploadedBy">Uploaded By *</Label>
+                      <Input
+                        id="uploadedBy"
+                        value={uploadForm.uploadedBy}
+                        onChange={(e) => setUploadForm({ ...uploadForm, uploadedBy: e.target.value })}
+                        placeholder="Your name"
+                        required
+                        data-testid="input-uploaded-by"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Description (Optional)</Label>
+                      <Textarea
+                        id="description"
+                        value={uploadForm.description}
+                        onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })}
+                        placeholder="Brief description of the document..."
+                        rows={3}
+                        data-testid="textarea-description"
+                      />
+                    </div>
+                    <div className="flex gap-2 justify-end">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setUploadDialogOpen(false)}
+                        data-testid="button-cancel-upload"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={uploadMutation.isPending}
+                        data-testid="button-submit-upload"
+                      >
+                        {uploadMutation.isPending ? "Uploading..." : "Upload"}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {evaluationDocs.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p className="text-sm">No documents uploaded yet</p>
+                <p className="text-xs mt-1">Upload your first policy, legislation, or program document</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {evaluationDocs.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between p-4 border rounded-lg hover-elevate"
+                    data-testid={`doc-item-${doc.id}`}
+                  >
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="p-2 rounded-lg bg-primary/10">
+                        <FileText className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm truncate">{doc.title}</h4>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant="outline" className="text-xs">{doc.documentType}</Badge>
+                          <span className="text-xs text-muted-foreground">{doc.fileName}</span>
+                        </div>
+                        {doc.description && (
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{doc.description}</p>
+                        )}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => deleteMutation.mutate(doc.id)}
+                      disabled={deleteMutation.isPending}
+                      data-testid={`button-delete-doc-${doc.id}`}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
