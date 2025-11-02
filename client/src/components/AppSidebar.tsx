@@ -10,7 +10,7 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, MessageCircle, Users } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const menuItems = [
@@ -33,6 +33,14 @@ const menuItems = [
     title: "Sources",
     url: "/sources",
     icon: Radio,
+  },
+];
+
+const metricsItems = [
+  {
+    title: "M&E Metrics",
+    url: "/me-metrics",
+    icon: BarChart3,
   },
 ];
 
@@ -77,6 +85,24 @@ export default function AppSidebar() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={location === item.url}>
                     <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
+                      <item.icon className="w-4 h-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>M&amp;E (Monitoring)</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {metricsItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={location.startsWith(item.url)}>
+                    <Link href={item.url} data-testid={`link-me-metrics`}>
                       <item.icon className="w-4 h-4" />
                       <span>{item.title}</span>
                     </Link>

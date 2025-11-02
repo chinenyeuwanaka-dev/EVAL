@@ -14,6 +14,7 @@ import Sources from "@/pages/Sources";
 import Settings from "@/pages/Settings";
 import Proposals from "@/pages/Proposals";
 import ProposalDetail from "@/pages/ProposalDetail";
+import MEMetrics from "@/pages/MEMetrics";
 import NotFound from "@/pages/not-found";
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -76,6 +77,11 @@ function Router() {
       <Route path="/proposals/:id">
         <DashboardLayout>
           <ProposalDetail />
+        </DashboardLayout>
+      </Route>
+      <Route path="/me-metrics">
+        <DashboardLayout>
+          <MEMetrics />
         </DashboardLayout>
       </Route>
       <Route component={NotFound} />
