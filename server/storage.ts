@@ -5,6 +5,7 @@ import {
   insights, 
   consent,
   indicatorFacts,
+  evaluationDocuments,
   proposals,
   proposalArguments,
   argLinks,
@@ -21,6 +22,8 @@ import {
   type InsertConsent,
   type IndicatorFact,
   type InsertIndicatorFact,
+  type EvaluationDocument,
+  type InsertEvaluationDocument,
   type DashboardStats,
   type SentimentSummary,
   type RegionalStats,
@@ -85,6 +88,11 @@ export interface IStorage {
   calculateIndicators(filters: IndicatorFilters): Promise<MEIndicators>;
   saveIndicatorFact(fact: InsertIndicatorFact): Promise<IndicatorFact>;
   getIndicatorFacts(filters: IndicatorFilters): Promise<IndicatorFact[]>;
+
+  // M&E: Evaluation Documents
+  createEvaluationDocument(docData: InsertEvaluationDocument): Promise<EvaluationDocument>;
+  getEvaluationDocuments(status?: string, documentType?: string): Promise<EvaluationDocument[]>;
+  deleteEvaluationDocument(id: number): Promise<void>;
 
   // NodePulse - Proposals
   createProposal(proposalData: InsertProposal): Promise<Proposal>;
@@ -500,6 +508,29 @@ export class DatabaseStorage implements IStorage {
     }
     
     return await db.select().from(indicatorFacts).orderBy(desc(indicatorFacts.computedAt)).limit(100);
+  }
+
+  // M&E - Evaluation Documents
+  async createEvaluationDocument(docData: InsertEvaluationDocument): Promise<EvaluationDocument> {
+    const [newDoc] = await db.insert(evaluationDocuments).values(docData).returning();
+    return newDoc;
+  }
+
+  async getEvaluationDocuments(status?: string, documentType?: string): Promise<EvaluationDocument[]> {
+    const conditions: any[] = [];
+    
+    if (status) conditions.push(eq(evaluationDocuments.status, status));
+    if (documentType) conditions.push(eq(evaluationDocuments.documentType, documentType));
+
+    if (conditions.length > 0) {
+      return await db.select().from(evaluationDocuments).where(and(...conditions)).orderBy(desc(evaluationDocuments.createdAt));
+    }
+    
+    return await db.select().from(evaluationDocuments).orderBy(desc(evaluationDocuments.createdAt));
+  }
+
+  async deleteEvaluationDocument(id: number): Promise<void> {
+    await db.delete(evaluationDocuments).where(eq(evaluationDocuments.id, id));
   }
 
   // NodePulse - Proposals

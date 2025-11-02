@@ -12,6 +12,7 @@ import {
   insertVoteSchema,
   insertDeliberationRoomSchema,
   insertRoomMessageSchema,
+  insertEvaluationDocumentSchema,
   type IndicatorFilters
 } from "@shared/schema";
 import { z } from "zod";
@@ -355,6 +356,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating feedback status:", error);
       res.status(500).json({ error: "Failed to update feedback status" });
+    }
+  });
+
+  // M&E - Evaluation Documents
+  /**
+   * GET /api/evaluation-documents - Get all evaluation documents
+   * Query params: status ('active' | 'archived'), documentType
+   */
+  app.get("/api/evaluation-documents", async (req, res) => {
+    try {
+      const status = req.query.status as string | undefined;
+      const documentType = req.query.documentType as string | undefined;
+      const documents = await storage.getEvaluationDocuments(status, documentType);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching evaluation documents:", error);
+      res.status(500).json({ error: "Failed to fetch evaluation documents" });
+    }
+  });
+
+  /**
+   * POST /api/evaluation-documents - Create new evaluation document
+   * Body: { title, documentType, description, fileUrl, fileName, fileSize, uploadedBy, tags }
+   */
+  app.post("/api/evaluation-documents", async (req, res) => {
+    try {
+      const validatedData = insertEvaluationDocumentSchema.parse(req.body);
+      const document = await storage.createEvaluationDocument(validatedData);
+      res.status(201).json(document);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid data", details: error.errors });
+      } else {
+        console.error("Error creating evaluation document:", error);
+        res.status(500).json({ error: "Failed to create evaluation document" });
+      }
+    }
+  });
+
+  /**
+   * DELETE /api/evaluation-documents/:id - Delete an evaluation document
+   */
+  app.delete("/api/evaluation-documents/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteEvaluationDocument(id);
+      res.json({ success: true, message: "Document deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting evaluation document:", error);
+      res.status(500).json({ error: "Failed to delete evaluation document" });
     }
   });
 
