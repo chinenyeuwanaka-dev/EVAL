@@ -1,8 +1,8 @@
-# Civic Platform - Feedback + Democracy
+# EVAL Platform - Evaluation + Democracy
 
 ## Overview
 
-This is a comprehensive civic engagement platform combining three powerful systems:
+EVAL is a comprehensive civic engagement platform combining three powerful systems:
 
 1. **Feedback Collection**: Multi-channel feedback collection (web forms, SMS, WhatsApp, social media) with AI-powered sentiment analysis to track community sentiment across regions and topics.
 

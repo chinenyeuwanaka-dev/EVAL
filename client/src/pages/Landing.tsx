@@ -1,13 +1,31 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquare, BarChart3, Users, Zap, CheckCircle, ArrowRight } from "lucide-react";
+import { MessageSquare, BarChart3, Users, Zap, CheckCircle, ArrowRight, Target, TrendingUp, Vote } from "lucide-react";
 import { Link } from "wouter";
 import heroImage from "@assets/generated_images/Community_engagement_town_hall_19eef7aa.png";
 import dashboardImage from "@assets/generated_images/Analytics_dashboard_interface_6c840692.png";
 import smsImage from "@assets/generated_images/Person_sending_SMS_feedback_ba573d0f.png";
 
 export default function Landing() {
+  const fundamentals = [
+    {
+      icon: MessageSquare,
+      title: "Feedback Collection",
+      description: "Multi-channel feedback gathering from web, SMS, WhatsApp, and social media with AI sentiment analysis.",
+    },
+    {
+      icon: Vote,
+      title: "NodePulse Democracy",
+      description: "Deliberative democracy platform with proposals, argument mapping, multiple voting systems, and AI discussion summaries.",
+    },
+    {
+      icon: BarChart3,
+      title: "M&E Metrics",
+      description: "Real-time calculation of key performance indicators tracking engagement, efficiency, and resolution quality with multi-dimensional filtering.",
+    },
+  ];
+
   const features = [
     {
       icon: MessageSquare,
@@ -44,8 +62,8 @@ export default function Landing() {
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50 animate-fade-in">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-8 h-8 text-primary animate-bounce-slow" />
-            <h1 className="text-2xl font-bold" data-testid="text-logo">Civic Feedback</h1>
+            <Target className="w-8 h-8 text-primary animate-bounce-slow" />
+            <h1 className="text-2xl font-bold" data-testid="text-logo">EVAL</h1>
           </div>
           <Link href="/dashboard">
             <Button variant="outline" data-testid="button-login" className="hover-lift">
@@ -93,6 +111,83 @@ export default function Landing() {
               />
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16 animate-fade-in-up">
+            <Badge className="mb-4">Platform Overview</Badge>
+            <h3 className="text-4xl font-bold mb-4" data-testid="text-fundamentals-title">
+              Three Integrated Systems
+            </h3>
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+              EVAL combines feedback collection, deliberative democracy, and impact measurement into one comprehensive civic engagement platform
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            {fundamentals.map((item, idx) => (
+              <Card 
+                key={idx} 
+                className="hover-elevate animate-fade-in-up border-2"
+                style={{ animationDelay: `${idx * 150}ms` }}
+                data-testid={`card-fundamental-${idx}`}
+              >
+                <CardHeader>
+                  <div className="p-3 bg-primary/10 rounded-lg inline-block mb-3 animate-icon-bounce">
+                    <item.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <CardTitle className="text-xl">{item.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-sm leading-relaxed">
+                    {item.description}
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20 border-2">
+            <CardContent className="p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div className="space-y-4">
+                  <h4 className="text-2xl font-semibold">How It Works Together</h4>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">1</div>
+                      <p><span className="font-semibold">Collect</span> community feedback through multiple channels with AI-powered analysis</p>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">2</div>
+                      <p><span className="font-semibold">Deliberate</span> on proposals using structured argument mapping and voting systems</p>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">3</div>
+                      <p><span className="font-semibold">Evaluate</span> impact with real-time M&E metrics tracking response times, resolution quality, and community satisfaction</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div className="p-4 bg-background/50 rounded-lg border">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Target className="w-5 h-5 text-primary" />
+                      <h5 className="font-semibold">Data-Driven Decisions</h5>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Track engagement, efficiency, and quality with 5 key performance indicators filtered by demographics, geography, and channels</p>
+                  </div>
+                  <div className="p-4 bg-background/50 rounded-lg border">
+                    <div className="flex items-center gap-2 mb-2">
+                      <TrendingUp className="w-5 h-5 text-primary" />
+                      <h5 className="font-semibold">Continuous Improvement</h5>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Monitor trends over time to measure social program impact and optimize community response strategies</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
@@ -228,11 +323,11 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <MessageSquare className="w-6 h-6 text-primary animate-bounce-slow" />
-                <span className="font-bold">Civic Feedback</span>
+                <Target className="w-6 h-6 text-primary animate-bounce-slow" />
+                <span className="font-bold">EVAL</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Community engagement platform powered by AI
+                Civic engagement + democracy + impact measurement
               </p>
             </div>
             <div>
@@ -261,7 +356,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            © 2024 Civic Feedback Platform. All rights reserved.
+            © 2024 EVAL Platform. All rights reserved.
           </div>
         </div>
       </footer>

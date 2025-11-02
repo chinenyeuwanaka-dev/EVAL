@@ -72,9 +72,9 @@ export default function AppSidebar() {
     <Sidebar data-testid="sidebar-main">
       <SidebarHeader className="p-6">
         <h2 className="text-xl font-bold" data-testid="text-app-title">
-          Civic Platform
+          EVAL
         </h2>
-        <p className="text-xs text-muted-foreground">Feedback + Democracy</p>
+        <p className="text-xs text-muted-foreground">Evaluation + Democracy</p>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -151,7 +151,7 @@ export default function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-4 border-t">
         <div className="text-xs text-muted-foreground">
-          © 2024 Civic Platform
+          © 2024 EVAL Platform
         </div>
       </SidebarFooter>
     </Sidebar>
