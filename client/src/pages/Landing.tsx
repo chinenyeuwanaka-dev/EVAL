@@ -61,16 +61,19 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background" data-testid="page-landing">
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50 animate-fade-in" role="banner">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Target className="w-8 h-8 text-primary animate-bounce-slow" aria-hidden="true" />
-            <span className="text-2xl font-bold" data-testid="text-logo">EVAL</span>
+            <Target className="w-6 h-6 sm:w-8 sm:h-8 text-primary animate-bounce-slow" aria-hidden="true" />
+            <span className="text-xl sm:text-2xl font-bold" data-testid="text-logo">EVAL</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <Link href="/dashboard">
-              <Button variant="outline" data-testid="button-login" className="hover-lift">
+              <Button variant="outline" size="sm" className="hover-lift hidden sm:inline-flex" data-testid="button-login">
                 Admin Login
+              </Button>
+              <Button variant="outline" size="icon" className="hover-lift sm:hidden" data-testid="button-login-mobile" aria-label="Admin Login">
+                <Users className="w-4 h-4" aria-hidden="true" />
               </Button>
             </Link>
           </div>
@@ -79,28 +82,28 @@ export default function Landing() {
 
       <section className="relative overflow-hidden" aria-label="Hero section">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-primary/5 animate-gradient"></div>
-        <div className="relative max-w-7xl mx-auto px-6 py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="animate-slide-in-left">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <div className="animate-slide-in-left text-center lg:text-left">
               <Badge className="mb-4 animate-fade-in" data-testid="badge-hero">
                 Community Engagement Platform
               </Badge>
-              <h1 className="text-6xl font-bold mb-6 animate-fade-in-up" data-testid="text-hero-title">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 animate-fade-in-up" data-testid="text-hero-title">
                 Listen to Your Community
               </h1>
-              <p className="text-xl text-muted-foreground mb-8 animate-fade-in-up animation-delay-200" data-testid="text-hero-description">
+              <p className="text-base sm:text-lg lg:text-xl text-muted-foreground mb-6 sm:mb-8 animate-fade-in-up animation-delay-200" data-testid="text-hero-description">
                 Collect, analyze, and act on community feedback with AI-powered insights. 
                 Make informed decisions that truly represent your community's voice.
               </p>
-              <div className="flex items-center gap-4 animate-fade-in-up animation-delay-400">
-                <Link href="/submit">
-                  <Button size="lg" data-testid="button-get-started" className="hover-lift">
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 animate-fade-in-up animation-delay-400">
+                <Link href="/submit" className="w-full sm:w-auto">
+                  <Button size="lg" data-testid="button-get-started" className="hover-lift w-full sm:w-auto">
                     Get Started
                     <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
                   </Button>
                 </Link>
-                <Link href="/submit">
-                  <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift">
+                <Link href="/submit" className="w-full sm:w-auto">
+                  <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift w-full sm:w-auto">
                     Submit Feedback
                   </Button>
                 </Link>
@@ -120,19 +123,19 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10" aria-labelledby="fundamentals-heading">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16 animate-fade-in-up">
+      <section className="py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10" aria-labelledby="fundamentals-heading">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8 sm:mb-12 lg:mb-16 animate-fade-in-up">
             <Badge className="mb-4">Platform Overview</Badge>
-            <h2 id="fundamentals-heading" className="text-4xl font-bold mb-4" data-testid="text-fundamentals-title">
+            <h2 id="fundamentals-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4" data-testid="text-fundamentals-title">
               Three Integrated Systems
             </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto px-4">
               EVAL combines feedback collection, deliberative democracy, and impact measurement into one comprehensive civic engagement platform
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-8 sm:mb-12 lg:mb-16">
             {fundamentals.map((item, idx) => (
               <Card 
                 key={idx} 
@@ -156,10 +159,10 @@ export default function Landing() {
           </div>
 
           <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20 border-2">
-            <CardContent className="p-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div className="space-y-4">
-                  <h4 className="text-2xl font-semibold">How It Works Together</h4>
+            <CardContent className="p-4 sm:p-6 lg:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
+                <div className="space-y-3 sm:space-y-4">
+                  <h4 className="text-xl sm:text-2xl font-semibold">How It Works Together</h4>
                   <div className="space-y-3 text-sm">
                     <div className="flex items-start gap-3">
                       <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">1</div>
@@ -197,18 +200,18 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-muted/30" aria-labelledby="features-heading">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <h2 id="features-heading" className="text-4xl font-bold mb-4" data-testid="text-features-title">
+      <section className="py-12 sm:py-16 lg:py-24 bg-muted/30" aria-labelledby="features-heading">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8 sm:mb-12 lg:mb-16 animate-fade-in-up">
+            <h2 id="features-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4" data-testid="text-features-title">
               Powerful Features for Community Engagement
             </h2>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-base sm:text-lg text-muted-foreground px-4">
               Everything you need to understand and respond to community needs
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
             {features.map((feature, idx) => (
               <Card 
                 key={idx} 
@@ -227,9 +230,9 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <section className="py-12 sm:py-16 lg:py-24 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="order-2 lg:order-1 animate-slide-in-left">
               <div className="relative">
                 <div className="absolute -inset-4 bg-gradient-to-r from-primary/10 to-primary/20 rounded-2xl blur-2xl animate-pulse-slow"></div>
@@ -243,10 +246,10 @@ export default function Landing() {
             </div>
 
             <div className="order-1 lg:order-2 animate-slide-in-right">
-              <h3 className="text-4xl font-bold mb-6" data-testid="text-benefits-title">
+              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6" data-testid="text-benefits-title">
                 Transform Community Engagement
               </h3>
-              <p className="text-lg text-muted-foreground mb-8">
+              <p className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8">
                 Our platform empowers civic organizations to capture authentic community voices 
                 and turn them into actionable insights.
               </p>
@@ -268,27 +271,27 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-muted/30 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <Card className="p-8 animate-slide-in-left hover-lift">
-              <h4 className="text-2xl font-semibold mb-6">Quick Stats</h4>
-              <div className="space-y-6">
+      <section className="py-12 sm:py-16 lg:py-24 bg-muted/30 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            <Card className="p-6 sm:p-8 animate-slide-in-left hover-lift">
+              <h4 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">Quick Stats</h4>
+              <div className="grid grid-cols-2 gap-4 sm:gap-6">
                 <div className="animate-fade-in-up">
-                  <p className="text-5xl font-bold text-primary mb-2 animate-count">2,847</p>
-                  <p className="text-muted-foreground">Feedback items collected</p>
+                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary mb-2 animate-count">2,847</p>
+                  <p className="text-sm sm:text-base text-muted-foreground">Feedback items collected</p>
                 </div>
                 <div className="animate-fade-in-up animation-delay-100">
-                  <p className="text-5xl font-bold text-primary mb-2 animate-count">72%</p>
-                  <p className="text-muted-foreground">Positive sentiment</p>
+                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary mb-2 animate-count">72%</p>
+                  <p className="text-sm sm:text-base text-muted-foreground">Positive sentiment</p>
                 </div>
                 <div className="animate-fade-in-up animation-delay-200">
-                  <p className="text-5xl font-bold text-primary mb-2 animate-count">4</p>
-                  <p className="text-muted-foreground">Active feedback channels</p>
+                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary mb-2 animate-count">4</p>
+                  <p className="text-sm sm:text-base text-muted-foreground">Active feedback channels</p>
                 </div>
                 <div className="animate-fade-in-up animation-delay-300">
-                  <p className="text-5xl font-bold text-primary mb-2 animate-count">4.1</p>
-                  <p className="text-muted-foreground">Average satisfaction rating</p>
+                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary mb-2 animate-count">4.1</p>
+                  <p className="text-sm sm:text-base text-muted-foreground">Average satisfaction rating</p>
                 </div>
               </div>
             </Card>
@@ -306,17 +309,17 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-primary text-primary-foreground relative overflow-hidden animate-fade-in">
+      <section className="py-12 sm:py-16 lg:py-24 bg-primary text-primary-foreground relative overflow-hidden animate-fade-in">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-primary/80 animate-gradient"></div>
-        <div className="relative max-w-4xl mx-auto px-6 text-center">
-          <h3 className="text-4xl font-bold mb-6 animate-fade-in-up" data-testid="text-cta-title">
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 animate-fade-in-up" data-testid="text-cta-title">
             Ready to Start Listening?
           </h3>
-          <p className="text-xl mb-8 opacity-90 animate-fade-in-up animation-delay-200">
+          <p className="text-base sm:text-lg lg:text-xl mb-6 sm:mb-8 opacity-90 animate-fade-in-up animation-delay-200 px-4">
             Join forward-thinking civic organizations using AI to understand their communities better.
           </p>
-          <Link href="/submit">
-            <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift">
+          <Link href="/submit" className="inline-block w-full sm:w-auto">
+            <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift w-full sm:w-auto">
               Get Started
               <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
             </Button>
@@ -324,9 +327,9 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="border-t py-12 animate-fade-in">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <footer className="border-t py-8 sm:py-12 animate-fade-in">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Target className="w-6 h-6 text-primary animate-bounce-slow" />
