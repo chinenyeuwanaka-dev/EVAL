@@ -6,7 +6,7 @@ EVAL is a comprehensive civic engagement platform integrating three core systems
 
 The platform offers multi-channel feedback collection with AI-powered sentiment analysis, a deliberative democracy system for proposals with various voting mechanisms and AI-summarized discussions, and real-time Monitoring & Evaluation (M&E) metrics to track engagement, efficiency, and resolution quality. EVAL aims to provide clear, accessible data for improved governance and social program impact assessment.
 
-**Platform Status:** 80% complete (12 of 15 major tasks). Mobile-first responsive design with full WCAG 2.1 AA touch target compliance implemented and tested across all pages.
+**Platform Status:** Core features complete (Task 12/15 finished). Mobile-first responsive design with full WCAG 2.1 AA touch target compliance and comprehensive search/filter capabilities across all data views.
 
 ## Onboarding Flow
 
@@ -112,6 +112,30 @@ All analytics endpoints (`/api/analytics/sentiment`, `/api/analytics/topics`, `/
 ### Sector Categorization System
 
 A sector-based organization system (Health, Food Security, Agriculture, Education) is applied to proposals and evaluation documents, each with a distinct color code for visual filtering and analysis.
+
+### Search and Filter Capabilities
+
+**Feedback Page (Policy Issues)**: Comprehensive filtering through FilterPanel component:
+- Text search: Searches across content, region, and topics
+- Sentiment filter: Positive, neutral, negative
+- Source filter: Dynamically loaded from sources API
+- Region filter: Predefined geographic areas
+- Date range filter: Calendar picker for time-based filtering
+- Topics filter: Optional multi-select
+- Active filter badges: Visual indicators with individual removal (X button)
+- Filter logic: All criteria combine with AND logic
+- Empty states: Differentiates between filtered results and no data
+
+**Proposals Page**: Inline search and filter system:
+- Search: Title and description substring matching (case-insensitive)
+- Sector filter: Health, Food Security, Agriculture, Education
+- Status filter: Active, Closed, Implemented
+- Collapsible filter panel with toggle button
+- Active filter badges: Shows applied filters with individual clear buttons
+- Filter count badge: Displays number of active filters on "Filters" button
+- Results count: "Showing X proposals" dynamically updates
+- Clear all filters: One-click reset of search and all filters
+- Empty states: Different messages for filtered vs no data scenarios
 
 ## External Dependencies
 
