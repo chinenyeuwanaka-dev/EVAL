@@ -71,6 +71,14 @@ Preferred communication style: Simple, everyday language.
 
 The platform calculates 5 core KPIs: Feedback Volume (ENG-01), Actionable Feedback Rate (ENG-02), Average Time to First Response (EFF-01), Resolution Rate Within SLA (RES-01), and Resolution Quality Score (RES-02). All indicators support multi-dimensional filtering by demographics, geography, channels, topics, and time period, exposed via a dedicated REST API.
 
+**Date Range Filtering**: The Insights page features a date range filter with 4 presets:
+- Last 7 days
+- Last 30 days (default)
+- Last 90 days
+- All time
+
+All analytics endpoints (`/api/analytics/sentiment`, `/api/analytics/topics`, `/api/analytics/regions`) support optional `periodStart` and `periodEnd` query parameters for date filtering. The frontend uses React Query with memoized date calculations to prevent infinite re-renders, and displays loading, error, and empty states for all charts.
+
 ### Sector Categorization System
 
 A sector-based organization system (Health, Food Security, Agriculture, Education) is applied to proposals and evaluation documents, each with a distinct color code for visual filtering and analysis.
