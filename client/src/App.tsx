@@ -10,6 +10,7 @@ import GuidedTour from "@/components/GuidedTour";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import Submit from "@/pages/Submit";
+import About from "@/pages/About";
 import Feedback from "@/pages/Feedback";
 import Insights from "@/pages/Insights";
 import Sources from "@/pages/Sources";
@@ -47,6 +48,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/submit" component={Submit} />
+      <Route path="/about" component={About} />
       <Route path="/dashboard">
         <DashboardLayout>
           <Dashboard />

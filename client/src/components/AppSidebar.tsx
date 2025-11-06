@@ -10,7 +10,7 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3 } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3, Info } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const menuItems = [
@@ -53,6 +53,11 @@ const nodePulseItems = [
 ];
 
 const secondaryItems = [
+  {
+    title: "About",
+    url: "/about",
+    icon: Info,
+  },
   {
     title: "Settings",
     url: "/settings",
