@@ -146,7 +146,7 @@ export default function Insights() {
             <TooltipTrigger asChild>
               <button 
                 type="button"
-                className="inline-flex items-center justify-center rounded-full hover-elevate focus:outline-none focus:ring-2 focus:ring-primary"
+                className="inline-flex items-center justify-center rounded-full hover-elevate focus:outline-none focus:ring-2 focus:ring-primary min-h-11 min-w-11"
                 aria-label="Information about Community Feedback"
                 data-testid="button-info-feedback"
               >

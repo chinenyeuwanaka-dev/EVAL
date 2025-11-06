@@ -69,11 +69,9 @@ export default function Landing() {
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
             <Link href="/dashboard">
-              <Button variant="outline" size="sm" className="hover-lift hidden sm:inline-flex" data-testid="button-login">
-                Admin Login
-              </Button>
-              <Button variant="outline" size="icon" className="hover-lift sm:hidden" data-testid="button-login-mobile" aria-label="Admin Login">
-                <Users className="w-4 h-4" aria-hidden="true" />
+              <Button variant="outline" className="hover-lift min-h-11 min-w-11" data-testid="button-login" aria-label="Admin Login">
+                <Users className="w-4 h-4 sm:mr-2" aria-hidden="true" />
+                <span className="hidden sm:inline">Admin Login</span>
               </Button>
             </Link>
           </div>
@@ -97,13 +95,13 @@ export default function Landing() {
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 animate-fade-in-up animation-delay-400">
                 <Link href="/submit" className="w-full sm:w-auto">
-                  <Button size="lg" data-testid="button-get-started" className="hover-lift w-full sm:w-auto">
+                  <Button size="lg" data-testid="button-get-started" className="hover-lift w-full sm:w-auto min-h-11">
                     Get Started
                     <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
                   </Button>
                 </Link>
                 <Link href="/submit" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift w-full sm:w-auto">
+                  <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift w-full sm:w-auto min-h-11">
                     Submit Feedback
                   </Button>
                 </Link>
@@ -319,7 +317,7 @@ export default function Landing() {
             Join forward-thinking civic organizations using AI to understand their communities better.
           </p>
           <Link href="/submit" className="inline-block w-full sm:w-auto">
-            <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift w-full sm:w-auto">
+            <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift w-full sm:w-auto min-h-11">
               Get Started
               <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
             </Button>

@@ -91,6 +91,7 @@ export default function Submit() {
             altText="View insights"
             onClick={() => setLocation('/insights')}
             data-testid="button-view-insights"
+            className="min-h-11"
           >
             View Insights
           </ToastAction>
@@ -119,7 +120,7 @@ export default function Submit() {
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 lg:py-8 max-w-3xl">
         <div className="mb-4 sm:mb-6">
           <Link href="/dashboard">
-            <Button variant="ghost" size="sm" data-testid="button-back">
+            <Button variant="ghost" className="min-h-11" data-testid="button-back">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
@@ -153,7 +154,7 @@ export default function Submit() {
                         <Textarea
                           {...field}
                           placeholder="Describe the issue, suggestion, or question you'd like to share... (minimum 20 characters)"
-                          className="min-h-[150px]"
+                          className="min-h-[150px] min-w-full"
                           data-testid="input-content"
                         />
                       </FormControl>
@@ -178,7 +179,7 @@ export default function Submit() {
                         value={field.value?.toString()}
                       >
                         <FormControl>
-                          <SelectTrigger data-testid="select-source">
+                          <SelectTrigger data-testid="select-source" className="min-h-11">
                             <SelectValue placeholder="Select how you're submitting" />
                           </SelectTrigger>
                         </FormControl>
@@ -231,6 +232,7 @@ export default function Submit() {
                           placeholder="your.email@example.com"
                           data-testid="input-contact"
                           aria-describedby="email-description"
+                          className="min-h-11"
                         />
                       </FormControl>
                       <p className="text-xs text-muted-foreground mt-1" id="email-description">
@@ -243,7 +245,7 @@ export default function Submit() {
 
                 <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-4">
                   <Link href="/dashboard" className="w-full sm:w-auto order-2 sm:order-1">
-                    <Button type="button" variant="outline" data-testid="button-cancel" className="w-full sm:w-auto">
+                    <Button type="button" variant="outline" data-testid="button-cancel" className="w-full sm:w-auto min-h-11">
                       Cancel
                     </Button>
                   </Link>
@@ -251,7 +253,7 @@ export default function Submit() {
                     type="submit"
                     disabled={submitMutation.isPending}
                     data-testid="button-submit"
-                    className="w-full sm:w-auto order-1 sm:order-2"
+                    className="w-full sm:w-auto order-1 sm:order-2 min-h-11"
                   >
                     <Send className="w-4 h-4 mr-2" />
                     {submitMutation.isPending ? "Submitting..." : "Submit Feedback"}

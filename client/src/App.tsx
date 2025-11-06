@@ -26,6 +26,7 @@ import NotFound from "@/pages/not-found";
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   const style = {
     "--sidebar-width": "16rem",
+    "--sidebar-width-mobile": "18rem",
   };
 
   return (
@@ -33,9 +34,9 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
       <SkipToContent />
       <div className="flex h-screen w-full">
         <AppSidebar />
-        <div className="flex flex-col flex-1">
-          <header className="flex items-center justify-between p-4 border-b" role="banner">
-            <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" />
+        <div className="flex flex-col flex-1 min-w-0">
+          <header className="flex items-center justify-between p-2 sm:p-3 lg:p-4 border-b" role="banner">
+            <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" className="min-h-11 min-w-11" />
             <ThemeToggle />
           </header>
           <main id="main-content" className="flex-1 overflow-auto" tabIndex={-1}>
