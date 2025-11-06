@@ -201,7 +201,7 @@ export default function Submit() {
                           />
                         </div>
                       </FormControl>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1" id="region-description">
                         This helps us understand regional patterns and prioritize local issues
                       </p>
                       <FormMessage />
@@ -221,9 +221,10 @@ export default function Submit() {
                           type="email"
                           placeholder="your.email@example.com"
                           data-testid="input-contact"
+                          aria-describedby="email-description"
                         />
                       </FormControl>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1" id="email-description">
                         Provide your email if you'd like updates on how your feedback is being addressed
                       </p>
                       <FormMessage />

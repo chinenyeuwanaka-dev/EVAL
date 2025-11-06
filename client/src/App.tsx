@@ -7,6 +7,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 import GuidedTour from "@/components/GuidedTour";
+import SkipToContent from "@/components/SkipToContent";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import Submit from "@/pages/Submit";
@@ -29,14 +30,15 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider style={style as React.CSSProperties}>
+      <SkipToContent />
       <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex flex-col flex-1">
-          <header className="flex items-center justify-between p-4 border-b">
-            <SidebarTrigger data-testid="button-sidebar-toggle" />
+          <header className="flex items-center justify-between p-4 border-b" role="banner">
+            <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" />
             <ThemeToggle />
           </header>
-          <main className="flex-1 overflow-auto">
+          <main id="main-content" className="flex-1 overflow-auto" tabIndex={-1}>
             {children}
           </main>
         </div>

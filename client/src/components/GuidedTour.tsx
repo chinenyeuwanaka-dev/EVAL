@@ -127,8 +127,9 @@ export default function GuidedTour() {
           className="absolute right-4 top-4"
           onClick={handleSkip}
           data-testid="button-close-tour"
+          aria-label="Close guided tour"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </Button>
 
         <DialogHeader>
@@ -163,7 +164,7 @@ export default function GuidedTour() {
           </div>
         )}
 
-        <div className="flex justify-center gap-2 py-2">
+        <div className="flex justify-center gap-2 py-2" role="progressbar" aria-valuenow={currentStep + 1} aria-valuemin={1} aria-valuemax={tourSteps.length} aria-label="Tour progress">
           {tourSteps.map((_, index) => (
             <div
               key={index}
@@ -173,6 +174,7 @@ export default function GuidedTour() {
                   : "w-2 bg-muted"
               }`}
               data-testid={`tour-indicator-${index}`}
+              aria-hidden="true"
             />
           ))}
         </div>
