@@ -80,9 +80,9 @@ export interface IStorage {
 
   // Analytics
   getDashboardStats(): Promise<DashboardStats>;
-  getSentimentDistribution(): Promise<SentimentSummary>;
-  getRegionalStats(): Promise<RegionalStats[]>;
-  getTopTopics(limit?: number): Promise<TopicCount[]>;
+  getSentimentDistribution(periodStart?: Date, periodEnd?: Date): Promise<SentimentSummary>;
+  getRegionalStats(periodStart?: Date, periodEnd?: Date): Promise<RegionalStats[]>;
+  getTopTopics(limit?: number, periodStart?: Date, periodEnd?: Date): Promise<TopicCount[]>;
 
   // M&E: Indicator calculation methods
   calculateIndicators(filters: IndicatorFilters): Promise<MEIndicators>;
@@ -264,11 +264,16 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getSentimentDistribution(): Promise<SentimentSummary> {
+  async getSentimentDistribution(periodStart?: Date, periodEnd?: Date): Promise<SentimentSummary> {
+    const conditions: any[] = [eq(feedback.processed, 1)];
+    
+    if (periodStart) conditions.push(sql`${feedback.createdAt} >= ${periodStart}`);
+    if (periodEnd) conditions.push(sql`${feedback.createdAt} <= ${periodEnd}`);
+
     const allFeedback = await db
       .select()
       .from(feedback)
-      .where(eq(feedback.processed, 1));
+      .where(conditions.length === 1 ? conditions[0] : and(...conditions));
 
     const positive = allFeedback.filter((f: Feedback) => f.sentiment === 'positive').length;
     const neutral = allFeedback.filter((f: Feedback) => f.sentiment === 'neutral').length;
@@ -282,11 +287,19 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getRegionalStats(): Promise<RegionalStats[]> {
+  async getRegionalStats(periodStart?: Date, periodEnd?: Date): Promise<RegionalStats[]> {
+    const conditions: any[] = [
+      eq(feedback.processed, 1),
+      sql`${feedback.region} IS NOT NULL`
+    ];
+    
+    if (periodStart) conditions.push(sql`${feedback.createdAt} >= ${periodStart}`);
+    if (periodEnd) conditions.push(sql`${feedback.createdAt} <= ${periodEnd}`);
+
     const allFeedback = await db
       .select()
       .from(feedback)
-      .where(and(eq(feedback.processed, 1), sql`${feedback.region} IS NOT NULL`));
+      .where(and(...conditions));
 
     const regionMap = new Map<string, { count: number; totalSentiment: number }>();
 
@@ -310,11 +323,19 @@ export class DatabaseStorage implements IStorage {
       .slice(0, 10);
   }
 
-  async getTopTopics(limit: number = 10): Promise<TopicCount[]> {
+  async getTopTopics(limit: number = 10, periodStart?: Date, periodEnd?: Date): Promise<TopicCount[]> {
+    const conditions: any[] = [
+      eq(feedback.processed, 1),
+      sql`${feedback.topics} IS NOT NULL`
+    ];
+    
+    if (periodStart) conditions.push(sql`${feedback.createdAt} >= ${periodStart}`);
+    if (periodEnd) conditions.push(sql`${feedback.createdAt} <= ${periodEnd}`);
+
     const allFeedback = await db
       .select()
       .from(feedback)
-      .where(and(eq(feedback.processed, 1), sql`${feedback.topics} IS NOT NULL`));
+      .where(and(...conditions));
 
     const topicMap = new Map<string, number>();
 

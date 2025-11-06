@@ -189,7 +189,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/analytics/sentiment", async (req, res) => {
     try {
-      const distribution = await storage.getSentimentDistribution();
+      const periodStart = req.query.periodStart ? new Date(req.query.periodStart as string) : undefined;
+      const periodEnd = req.query.periodEnd ? new Date(req.query.periodEnd as string) : undefined;
+      const distribution = await storage.getSentimentDistribution(periodStart, periodEnd);
       res.json(distribution);
     } catch (error) {
       console.error("Error fetching sentiment distribution:", error);
@@ -199,7 +201,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/analytics/regions", async (req, res) => {
     try {
-      const regions = await storage.getRegionalStats();
+      const periodStart = req.query.periodStart ? new Date(req.query.periodStart as string) : undefined;
+      const periodEnd = req.query.periodEnd ? new Date(req.query.periodEnd as string) : undefined;
+      const regions = await storage.getRegionalStats(periodStart, periodEnd);
       res.json(regions);
     } catch (error) {
       console.error("Error fetching regional stats:", error);
@@ -210,7 +214,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/analytics/topics", async (req, res) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
-      const topics = await storage.getTopTopics(limit);
+      const periodStart = req.query.periodStart ? new Date(req.query.periodStart as string) : undefined;
+      const periodEnd = req.query.periodEnd ? new Date(req.query.periodEnd as string) : undefined;
+      const topics = await storage.getTopTopics(limit, periodStart, periodEnd);
       res.json(topics);
     } catch (error) {
       console.error("Error fetching top topics:", error);

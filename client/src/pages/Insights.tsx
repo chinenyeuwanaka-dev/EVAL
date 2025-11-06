@@ -1,17 +1,91 @@
 import SentimentChart from "@/components/SentimentChart";
 import FeedbackTrendChart from "@/components/FeedbackTrendChart";
 import TopicsCloud from "@/components/TopicsCloud";
+import DateRangeFilter, { type DateRangePreset, getDateRangeFromPreset } from "@/components/DateRangeFilter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { TrendingUp, TrendingDown, AlertTriangle, Lightbulb, InfoIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
+
+interface SentimentSummary {
+  positive: number;
+  neutral: number;
+  negative: number;
+  total: number;
+}
+
+interface TopicCount {
+  topic: string;
+  count: number;
+}
 
 export default function Insights() {
-  const sentimentData = [
-    { sentiment: 'Positive', count: 1423, percentage: 50 },
-    { sentiment: 'Neutral', count: 854, percentage: 30 },
-    { sentiment: 'Negative', count: 570, percentage: 20 },
-  ];
+  const [dateRange, setDateRange] = useState<DateRangePreset>("30d");
+  
+  // Memoize date filter to prevent infinite re-renders
+  const dateFilter = useMemo(() => getDateRangeFromPreset(dateRange), [dateRange]);
+
+  // Build query string for date filters
+  const queryString = useMemo(() => {
+    const params = new URLSearchParams();
+    if (dateFilter.periodStart) params.set('periodStart', dateFilter.periodStart);
+    if (dateFilter.periodEnd) params.set('periodEnd', dateFilter.periodEnd);
+    return params.toString();
+  }, [dateFilter.periodStart, dateFilter.periodEnd]);
+
+  // Fetch sentiment distribution with date filter
+  const { data: sentimentSummary, isLoading: sentimentLoading, error: sentimentError } = useQuery<SentimentSummary>({
+    queryKey: ['/api/analytics/sentiment', dateFilter.periodStart, dateFilter.periodEnd],
+    queryFn: async () => {
+      const response = await fetch(`/api/analytics/sentiment?${queryString}`);
+      if (!response.ok) throw new Error('Failed to fetch sentiment data');
+      return response.json();
+    },
+  });
+
+  // Fetch top topics with date filter
+  const { data: topicsResponse, isLoading: topicsLoading, error: topicsError } = useQuery<TopicCount[]>({
+    queryKey: ['/api/analytics/topics', dateFilter.periodStart, dateFilter.periodEnd],
+    queryFn: async () => {
+      const response = await fetch(`/api/analytics/topics?${queryString}`);
+      if (!response.ok) throw new Error('Failed to fetch topics data');
+      return response.json();
+    },
+  });
+
+  // Transform sentiment data for chart
+  const sentimentData = sentimentSummary ? [
+    { 
+      sentiment: 'Positive', 
+      count: sentimentSummary.positive,
+      percentage: sentimentSummary.total > 0 
+        ? Math.round((sentimentSummary.positive / sentimentSummary.total) * 100)
+        : 0
+    },
+    { 
+      sentiment: 'Neutral', 
+      count: sentimentSummary.neutral,
+      percentage: sentimentSummary.total > 0 
+        ? Math.round((sentimentSummary.neutral / sentimentSummary.total) * 100)
+        : 0
+    },
+    { 
+      sentiment: 'Negative', 
+      count: sentimentSummary.negative,
+      percentage: sentimentSummary.total > 0 
+        ? Math.round((sentimentSummary.negative / sentimentSummary.total) * 100)
+        : 0
+    },
+  ] : [];
+
+  // Transform topics data for cloud
+  const topicsData = topicsResponse?.map(t => ({
+    name: t.topic,
+    count: t.count,
+    trend: 0 // TODO: Calculate trend from historical data
+  })) || [];
 
   const trendData = [
     { date: 'Jan', positive: 120, neutral: 80, negative: 45 },
@@ -20,15 +94,6 @@ export default function Insights() {
     { date: 'Apr', positive: 200, neutral: 95, negative: 50 },
     { date: 'May', positive: 220, neutral: 110, negative: 65 },
     { date: 'Jun', positive: 240, neutral: 120, negative: 70 },
-  ];
-
-  const topicsData = [
-    { name: 'Roads', count: 342, trend: 12 },
-    { name: 'Parks', count: 256, trend: -5 },
-    { name: 'Public Transport', count: 198, trend: 8 },
-    { name: 'Community Centers', count: 187, trend: 15 },
-    { name: 'Waste Management', count: 145, trend: 0 },
-    { name: 'Street Lighting', count: 132, trend: -3 },
   ];
 
   const keyInsights = [
@@ -84,6 +149,11 @@ export default function Insights() {
         <p className="text-muted-foreground">Feedback from communities and diaspora to policymakers for evaluation. AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
       </div>
 
+      <DateRangeFilter 
+        value={dateRange} 
+        onChange={setDateRange}
+      />
+
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold flex items-center gap-2">
           <Lightbulb className="w-6 h-6 text-primary" />
@@ -122,8 +192,49 @@ export default function Insights() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <SentimentChart data={sentimentData} />
-        <TopicsCloud topics={topicsData} />
+        {sentimentLoading ? (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <p className="text-muted-foreground" data-testid="text-loading-sentiment">Loading sentiment data...</p>
+            </div>
+          </Card>
+        ) : sentimentError ? (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <p className="text-destructive" data-testid="text-error-sentiment">Error loading sentiment data. Please try again.</p>
+            </div>
+          </Card>
+        ) : sentimentData.length > 0 ? (
+          <SentimentChart data={sentimentData} />
+        ) : (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <p className="text-muted-foreground" data-testid="text-empty-sentiment">No sentiment data available for this time period</p>
+            </div>
+          </Card>
+        )}
+
+        {topicsLoading ? (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <p className="text-muted-foreground" data-testid="text-loading-topics">Loading topics data...</p>
+            </div>
+          </Card>
+        ) : topicsError ? (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <p className="text-destructive" data-testid="text-error-topics">Error loading topics data. Please try again.</p>
+            </div>
+          </Card>
+        ) : topicsData.length > 0 ? (
+          <TopicsCloud topics={topicsData} />
+        ) : (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <p className="text-muted-foreground" data-testid="text-empty-topics">No topics data available for this time period</p>
+            </div>
+          </Card>
+        )}
       </div>
 
       <div>
