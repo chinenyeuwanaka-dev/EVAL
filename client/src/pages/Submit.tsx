@@ -10,14 +10,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Send } from "lucide-react";
+import { ToastAction } from "@/components/ui/toast";
+import { ArrowLeft, Send, ExternalLink } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertFeedbackSchema, type FeedbackSource } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { z } from "zod";
 import {
   Form,
   FormControl,
@@ -29,15 +31,31 @@ import {
 
 export default function Submit() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const { data: sources = [] } = useQuery<FeedbackSource[]>({
     queryKey: ['/api/feedback-sources'],
   });
 
+  const enhancedSchema = insertFeedbackSchema.extend({
+    content: insertFeedbackSchema.shape.content
+      .min(20, "Please provide at least 20 characters to help us understand your issue better")
+      .max(5000, "Feedback must be less than 5000 characters"),
+  }).superRefine((data, ctx) => {
+    if (data.contactInfo && data.contactInfo.length > 0) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(data.contactInfo)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid email address",
+          path: ["contactInfo"],
+        });
+      }
+    }
+  });
+
   const form = useForm({
-    resolver: zodResolver(insertFeedbackSchema.extend({
-      content: insertFeedbackSchema.shape.content.min(10, "Feedback must be at least 10 characters"),
-    })),
+    resolver: zodResolver(enhancedSchema),
     defaultValues: {
       sourceId: 1,
       content: "",
@@ -51,19 +69,32 @@ export default function Submit() {
     mutationFn: async (data: any) => {
       return await apiRequest('POST', '/api/feedback', data);
     },
-    onSuccess: () => {
+    onSuccess: (response: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/feedback'] });
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard'] });
+      
+      const receiptId = response?.id ? `EVAL-${String(response.id).padStart(6, '0')}` : 'EVAL-PENDING';
+      
       toast({
-        title: "Success",
-        description: "Your policy issue has been submitted successfully and is being analyzed.",
+        title: "Submission Successful!",
+        description: `Your policy issue has been submitted and is being analyzed. Receipt ID: ${receiptId}`,
+        duration: 8000,
+        action: (
+          <ToastAction
+            altText="View insights"
+            onClick={() => setLocation('/insights')}
+            data-testid="button-view-insights"
+          >
+            View Insights
+          </ToastAction>
+        ),
       });
       form.reset();
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to submit your feedback",
+        title: "Submission Failed",
+        description: error.message || "We couldn't submit your feedback. Please check your connection and try again.",
         variant: "destructive",
       });
     },
@@ -107,16 +138,21 @@ export default function Submit() {
                   name="content"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Your Feedback</FormLabel>
+                      <FormLabel>Your Policy Issue or Feedback *</FormLabel>
                       <FormControl>
                         <Textarea
                           {...field}
-                          placeholder="Describe the issue, suggestion, or question you'd like to share..."
+                          placeholder="Describe the issue, suggestion, or question you'd like to share... (minimum 20 characters)"
                           className="min-h-[150px]"
                           data-testid="input-content"
                         />
                       </FormControl>
-                      <FormMessage />
+                      <div className="flex justify-between items-center">
+                        <FormMessage />
+                        <span className="text-xs text-muted-foreground" data-testid="text-char-count">
+                          {field.value?.length || 0} / 5000 characters
+                        </span>
+                      </div>
                     </FormItem>
                   )}
                 />
@@ -126,14 +162,14 @@ export default function Submit() {
                   name="sourceId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Submission Channel</FormLabel>
+                      <FormLabel>How are you submitting this? *</FormLabel>
                       <Select
                         onValueChange={(value) => field.onChange(parseInt(value))}
                         value={field.value?.toString()}
                       >
                         <FormControl>
                           <SelectTrigger data-testid="select-source">
-                            <SelectValue placeholder="Select a channel" />
+                            <SelectValue placeholder="Select how you're submitting" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -154,14 +190,17 @@ export default function Submit() {
                   name="region"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Region (Optional)</FormLabel>
+                      <FormLabel>Your Location (Optional)</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
-                          placeholder="e.g., Downtown, North District, etc."
+                          placeholder="e.g., Lagos, Abuja, Nairobi, etc."
                           data-testid="input-region"
                         />
                       </FormControl>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        This helps us understand regional patterns and prioritize local issues
+                      </p>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -172,7 +211,7 @@ export default function Submit() {
                   name="contactInfo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Contact Information (Optional)</FormLabel>
+                      <FormLabel>Your Email (Optional)</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -181,6 +220,9 @@ export default function Submit() {
                           data-testid="input-contact"
                         />
                       </FormControl>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Provide your email if you'd like updates on how your feedback is being addressed
+                      </p>
                       <FormMessage />
                     </FormItem>
                   )}
