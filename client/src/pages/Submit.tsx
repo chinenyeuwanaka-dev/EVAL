@@ -28,6 +28,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import CascadingGeographySelect from "@/components/CascadingGeographySelect";
 
 export default function Submit() {
   const { toast } = useToast();
@@ -192,11 +193,13 @@ export default function Submit() {
                     <FormItem>
                       <FormLabel>Your Location (Optional)</FormLabel>
                       <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="e.g., Lagos, Abuja, Nairobi, etc."
-                          data-testid="input-region"
-                        />
+                        <div>
+                          <CascadingGeographySelect
+                            value={field.value}
+                            onChange={field.onChange}
+                            disabled={submitMutation.isPending}
+                          />
+                        </div>
                       </FormControl>
                       <p className="text-xs text-muted-foreground mt-1">
                         This helps us understand regional patterns and prioritize local issues
