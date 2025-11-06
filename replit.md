@@ -71,13 +71,30 @@ Preferred communication style: Simple, everyday language.
 
 The platform calculates 5 core KPIs: Feedback Volume (ENG-01), Actionable Feedback Rate (ENG-02), Average Time to First Response (EFF-01), Resolution Rate Within SLA (RES-01), and Resolution Quality Score (RES-02). All indicators support multi-dimensional filtering by demographics, geography, channels, topics, and time period, exposed via a dedicated REST API.
 
+**Interactive Metric Cards**: The Insights page displays real-time M&E metrics as clickable cards:
+- Fetches live data from `/api/indicators` endpoint
+- Each card shows indicator code badge, metric name, current value with unit, and sparkline trend
+- Dynamic badge colors based on metric performance (green for good, yellow for warning, red for critical)
+- Clicking a card navigates to `/metrics/:code` for detailed historical view
+
+**Metric Detail Pages**: Each KPI has a dedicated detail page featuring:
+- Paginated historical data table (20 records per page)
+- Columns: Value, Period Start/End, Region, Channel, Gender, Age Group, Topic, Computed At
+- Page navigation controls with visible page numbers (1-5 at a time)
+- CSV/JSON export functionality via dropdown menu
+  - Fetches all data (up to 10,000 records) for export
+  - Proper formatting with headers and timestamp
+  - Downloads named `{metric-code}-export-{timestamp}.csv/json`
+- Loading, error, and empty states throughout
+- Back navigation to Insights page
+
 **Date Range Filtering**: The Insights page features a date range filter with 4 presets:
 - Last 7 days
 - Last 30 days (default)
 - Last 90 days
 - All time
 
-All analytics endpoints (`/api/analytics/sentiment`, `/api/analytics/topics`, `/api/analytics/regions`) support optional `periodStart` and `periodEnd` query parameters for date filtering. The frontend uses React Query with memoized date calculations to prevent infinite re-renders, and displays loading, error, and empty states for all charts.
+All analytics endpoints (`/api/analytics/sentiment`, `/api/analytics/topics`, `/api/analytics/regions`) support optional `periodStart` and `periodEnd` query parameters for date filtering. The M&E metrics endpoint (`/api/indicators`) also supports date filtering. The frontend uses React Query with memoized date calculations to prevent infinite re-renders, and displays loading, error, and empty states for all charts.
 
 ### Sector Categorization System
 
