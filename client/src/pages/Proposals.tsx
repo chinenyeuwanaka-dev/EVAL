@@ -15,7 +15,7 @@ import { insertProposalSchema, type ProposalWithStats } from "@shared/schema";
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, TrendingUp, MessageSquare, Users, CheckCircle2, Vote } from "lucide-react";
+import { Plus, TrendingUp, MessageSquare, Users, CheckCircle2, Vote, Search, Filter, X } from "lucide-react";
 import { getSectorConfig, getSectorBadgeClasses } from "@/lib/sectorColors";
 import EmptyState from "@/components/EmptyState";
 
@@ -30,6 +30,10 @@ export default function Proposals() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sectorFilter, setSectorFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [showFilters, setShowFilters] = useState(false);
 
   const { data: proposals, isLoading } = useQuery<ProposalWithStats[]>({
     queryKey: ["/api/proposals/with-stats"],
@@ -77,25 +81,54 @@ export default function Proposals() {
     return "text-red-600 dark:text-red-400";
   };
 
+  const filteredProposals = proposals?.filter(proposal => {
+    // Search filter
+    if (searchTerm) {
+      const searchLower = searchTerm.toLowerCase();
+      const matchesTitle = proposal.title.toLowerCase().includes(searchLower);
+      const matchesDescription = proposal.description.toLowerCase().includes(searchLower);
+      if (!matchesTitle && !matchesDescription) {
+        return false;
+      }
+    }
+
+    // Sector filter
+    if (sectorFilter && sectorFilter !== 'all') {
+      if (proposal.sector !== sectorFilter) {
+        return false;
+      }
+    }
+
+    // Status filter
+    if (statusFilter && statusFilter !== 'all') {
+      if (proposal.status !== statusFilter) {
+        return false;
+      }
+    }
+
+    return true;
+  }) || [];
+
   return (
     <div className="container mx-auto p-6 max-w-7xl" data-testid="page-proposals">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
-            Community Proposals
-          </h1>
-          <p className="text-muted-foreground">
-            Shape your community's future—deliberate on proposals, weigh evidence, and make decisions together democratically.
-          </p>
-        </div>
+      <div className="mb-6">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
+              Community Proposals
+            </h1>
+            <p className="text-muted-foreground">
+              Shape your community's future—deliberate on proposals, weigh evidence, and make decisions together democratically.
+            </p>
+          </div>
 
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button data-testid="button-create-proposal">
-              <Plus className="h-4 w-4 mr-2" />
-              New Proposal
-            </Button>
-          </DialogTrigger>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-create-proposal">
+                <Plus className="h-4 w-4 mr-2" />
+                New Proposal
+              </Button>
+            </DialogTrigger>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <DialogTitle>Create New Proposal</DialogTitle>
@@ -229,6 +262,126 @@ export default function Proposals() {
             </Form>
           </DialogContent>
         </Dialog>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search proposals..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+              data-testid="input-search-proposals"
+            />
+          </div>
+
+          <div className="flex gap-2 items-center">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              data-testid="button-toggle-filters"
+            >
+              <Filter className="w-4 h-4 mr-2" />
+              Filters
+              {(sectorFilter !== 'all' || statusFilter !== 'all') && (
+                <Badge variant="secondary" className="ml-2">{[sectorFilter !== 'all', statusFilter !== 'all'].filter(Boolean).length}</Badge>
+              )}
+            </Button>
+          </div>
+        </div>
+
+        {showFilters && (
+          <div className="mt-4 p-4 border rounded-lg bg-muted/30 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="sector-filter" className="text-sm font-medium">
+                  Sector
+                </label>
+                <Select value={sectorFilter} onValueChange={setSectorFilter}>
+                  <SelectTrigger id="sector-filter" data-testid="select-sector-filter">
+                    <SelectValue placeholder="All sectors" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All sectors</SelectItem>
+                    <SelectItem value="health">Health</SelectItem>
+                    <SelectItem value="food_security">Food Security</SelectItem>
+                    <SelectItem value="agriculture">Agriculture</SelectItem>
+                    <SelectItem value="education">Education</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="status-filter" className="text-sm font-medium">
+                  Status
+                </label>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger id="status-filter" data-testid="select-status-filter">
+                    <SelectValue placeholder="All statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                    <SelectItem value="implemented">Implemented</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {(sectorFilter !== 'all' || statusFilter !== 'all' || searchTerm) && (
+              <div className="pt-4 border-t">
+                <p className="text-sm font-medium mb-2">Active Filters:</p>
+                <div className="flex flex-wrap gap-2">
+                  {searchTerm && (
+                    <Badge variant="secondary" data-testid="badge-active-filter-search">
+                      Search: {searchTerm}
+                      <X 
+                        className="w-3 h-3 ml-1 cursor-pointer" 
+                        onClick={() => setSearchTerm('')}
+                      />
+                    </Badge>
+                  )}
+                  {sectorFilter !== 'all' && (
+                    <Badge variant="secondary" data-testid="badge-active-filter-sector">
+                      Sector: {sectorFilter === 'health' ? 'Health' : sectorFilter === 'food_security' ? 'Food Security' : sectorFilter === 'agriculture' ? 'Agriculture' : 'Education'}
+                      <X 
+                        className="w-3 h-3 ml-1 cursor-pointer" 
+                        onClick={() => setSectorFilter('all')}
+                      />
+                    </Badge>
+                  )}
+                  {statusFilter !== 'all' && (
+                    <Badge variant="secondary" data-testid="badge-active-filter-status">
+                      Status: {statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}
+                      <X 
+                        className="w-3 h-3 ml-1 cursor-pointer" 
+                        onClick={() => setStatusFilter('all')}
+                      />
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSectorFilter('all');
+                  setStatusFilter('all');
+                  setSearchTerm('');
+                }}
+                data-testid="button-clear-filters"
+              >
+                Clear all filters
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {isLoading ? (
@@ -245,9 +398,15 @@ export default function Proposals() {
             </Card>
           ))}
         </div>
-      ) : proposals && proposals.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {proposals.map((proposal) => (
+      ) : filteredProposals.length > 0 ? (
+        <>
+          <div className="mb-4">
+            <p className="text-sm text-muted-foreground" data-testid="text-proposals-count">
+              Showing {filteredProposals.length} {filteredProposals.length === 1 ? 'proposal' : 'proposals'}
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {filteredProposals.map((proposal) => (
             <Card
               key={proposal.id}
               className="hover-elevate cursor-pointer"
@@ -300,8 +459,15 @@ export default function Proposals() {
                 {proposal.creatorName && `Proposed by ${proposal.creatorName}`}
               </CardFooter>
             </Card>
-          ))}
-        </div>
+            ))}
+          </div>
+        </>
+      ) : proposals && proposals.length > 0 ? (
+        <Card className="p-8 text-center">
+          <p className="text-muted-foreground">
+            No proposals match your search and filters. Try adjusting your criteria.
+          </p>
+        </Card>
       ) : (
         <EmptyState
           icon={Vote}

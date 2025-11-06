@@ -12,9 +12,10 @@ import { format } from "date-fns";
 
 interface FilterPanelProps {
   onFilterChange?: (filters: any) => void;
+  sources?: any[];
 }
 
-export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
+export default function FilterPanel({ onFilterChange, sources = [] }: FilterPanelProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sentiment, setSentiment] = useState<string>("");
   const [source, setSource] = useState<string>("");
@@ -105,10 +106,14 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All sources</SelectItem>
-              <SelectItem value="Web Form">Web Form</SelectItem>
-              <SelectItem value="SMS">SMS</SelectItem>
-              <SelectItem value="WhatsApp">WhatsApp</SelectItem>
-              <SelectItem value="Social">Social</SelectItem>
+              {sources.map((src: any) => (
+                <SelectItem key={src.id} value={src.name}>
+                  {src.name}
+                </SelectItem>
+              ))}
+              {sources.length === 0 && (
+                <SelectItem value="Web Form">Web Form</SelectItem>
+              )}
             </SelectContent>
           </Select>
         </div>

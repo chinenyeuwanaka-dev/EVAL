@@ -38,8 +38,17 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
+interface FilterState {
+  searchTerm?: string;
+  sentiment?: string;
+  source?: string;
+  region?: string;
+  topics?: string[];
+  dateRange?: { from?: Date; to?: Date };
+}
+
 export default function FeedbackPage() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [filters, setFilters] = useState<FilterState>({});
   const [dialogOpen, setDialogOpen] = useState(false);
   const { toast } = useToast();
 
@@ -91,10 +100,68 @@ export default function FeedbackPage() {
     submitMutation.mutate(data);
   };
 
-  const filteredFeedback = feedbackData.filter(item =>
-    item.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.region?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredFeedback = feedbackData.filter(item => {
+    // Text search filter
+    if (filters.searchTerm) {
+      const searchLower = filters.searchTerm.toLowerCase();
+      const matchesContent = item.content.toLowerCase().includes(searchLower);
+      const matchesRegion = item.region?.toLowerCase().includes(searchLower);
+      const matchesTopics = item.topics?.some(topic => 
+        topic.toLowerCase().includes(searchLower)
+      );
+      if (!matchesContent && !matchesRegion && !matchesTopics) {
+        return false;
+      }
+    }
+
+    // Sentiment filter
+    if (filters.sentiment && filters.sentiment !== 'all') {
+      const itemSentiment = item.sentiment === 'positive' ? 'Positive' : 
+                           item.sentiment === 'negative' ? 'Negative' : 'Neutral';
+      if (itemSentiment !== filters.sentiment) {
+        return false;
+      }
+    }
+
+    // Source filter (match by sourceId)
+    if (filters.source && filters.source !== 'all') {
+      const sourceMatch = sources.find(s => s.name === filters.source);
+      if (sourceMatch && item.sourceId !== sourceMatch.id) {
+        return false;
+      }
+    }
+
+    // Region filter
+    if (filters.region && filters.region !== 'all') {
+      if (item.region !== filters.region) {
+        return false;
+      }
+    }
+
+    // Date range filter
+    if (filters.dateRange?.from) {
+      const itemDate = new Date(item.createdAt);
+      const filterDate = new Date(filters.dateRange.from);
+      filterDate.setHours(0, 0, 0, 0);
+      if (itemDate < filterDate) {
+        return false;
+      }
+    }
+
+    // Topics filter
+    if (filters.topics && filters.topics.length > 0) {
+      const hasMatchingTopic = filters.topics.some(filterTopic =>
+        item.topics?.some(itemTopic => 
+          itemTopic.toLowerCase().includes(filterTopic.toLowerCase())
+        )
+      );
+      if (!hasMatchingTopic) {
+        return false;
+      }
+    }
+
+    return true;
+  });
 
   return (
     <div className="p-6" data-testid="page-feedback">
@@ -236,22 +303,11 @@ export default function FeedbackPage() {
             </Button>
           </div>
         </div>
-
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Search feedback..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-            data-testid="input-search-feedback"
-          />
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-1">
-          <FilterPanel onFilterChange={(filters) => console.log('Filters:', filters)} />
+          <FilterPanel onFilterChange={setFilters} sources={sources} />
         </div>
 
         <div className="lg:col-span-3 space-y-4">
@@ -270,9 +326,9 @@ export default function FeedbackPage() {
               </div>
 
               {filteredFeedback.length === 0 ? (
-                searchTerm ? (
+                (filters.searchTerm || filters.sentiment || filters.source || filters.region || filters.topics) ? (
                   <Card className="p-8 text-center">
-                    <p className="text-muted-foreground">No policy issues match your search. Try different keywords.</p>
+                    <p className="text-muted-foreground">No policy issues match your filters. Try adjusting your search criteria.</p>
                   </Card>
                 ) : (
                   <EmptyState
