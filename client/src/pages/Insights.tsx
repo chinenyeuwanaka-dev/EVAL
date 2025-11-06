@@ -138,10 +138,10 @@ export default function Insights() {
   ] : [];
 
   return (
-    <div className="p-6 space-y-6" data-testid="page-insights">
+    <div className="p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-6" data-testid="page-insights">
       <header>
         <div className="flex items-center gap-2 mb-2">
-          <h1 className="text-4xl font-semibold" data-testid="text-page-title">Community Feedback Insights</h1>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold" data-testid="text-page-title">Community Feedback Insights</h1>
           <Tooltip>
             <TooltipTrigger asChild>
               <button 
@@ -166,7 +166,7 @@ export default function Insights() {
             </TooltipContent>
           </Tooltip>
         </div>
-        <p className="text-muted-foreground">Feedback from communities and diaspora to policymakers for evaluation. AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
+        <p className="text-sm sm:text-base text-muted-foreground">Feedback from communities and diaspora to policymakers for evaluation. AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
       </header>
 
       <DateRangeFilter 
@@ -174,47 +174,47 @@ export default function Insights() {
         onChange={setDateRange}
       />
 
-      <section aria-labelledby="metrics-heading" className="space-y-4">
-        <h2 id="metrics-heading" className="text-2xl font-semibold flex items-center gap-2">
-          <Lightbulb className="w-6 h-6 text-primary" aria-hidden="true" />
+      <section aria-labelledby="metrics-heading" className="space-y-3 sm:space-y-4">
+        <h2 id="metrics-heading" className="text-xl sm:text-2xl font-semibold flex items-center gap-2">
+          <Lightbulb className="w-5 h-5 sm:w-6 sm:h-6 text-primary" aria-hidden="true" />
           M&E Key Performance Indicators
         </h2>
         {metricsLoading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="p-6">
+              <Card key={i} className="p-4 sm:p-6">
                 <div className="flex items-center justify-center h-32">
-                  <p className="text-muted-foreground">Loading metrics...</p>
+                  <p className="text-sm sm:text-base text-muted-foreground">Loading metrics...</p>
                 </div>
               </Card>
             ))}
           </div>
         ) : metricCards.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
             {metricCards.map((card, idx) => {
               const Icon = card.icon;
               return (
                 <Link key={idx} href={`/metrics/${card.metric.code}`}>
-                  <Card className="p-6 hover-elevate cursor-pointer" data-testid={`card-metric-${card.metric.code}`}>
-                    <div className="flex items-start justify-between mb-3">
-                      <Badge variant={card.color} data-testid={`badge-metric-code-${idx}`}>
+                  <Card className="p-4 sm:p-6 hover-elevate cursor-pointer" data-testid={`card-metric-${card.metric.code}`}>
+                    <div className="flex items-start justify-between mb-2 sm:mb-3">
+                      <Badge variant={card.color} data-testid={`badge-metric-code-${idx}`} className="text-xs">
                         <Icon className="w-3 h-3 mr-1" />
                         {card.metric.code}
                       </Badge>
-                      <Badge variant="outline" data-testid={`badge-metric-unit-${idx}`}>
+                      <Badge variant="outline" data-testid={`badge-metric-unit-${idx}`} className="text-xs">
                         {card.metric.unit}
                       </Badge>
                     </div>
-                    <h3 className="text-lg font-semibold mb-2" data-testid={`text-metric-name-${idx}`}>
+                    <h3 className="text-base sm:text-lg font-semibold mb-2" data-testid={`text-metric-name-${idx}`}>
                       {card.metric.name}
                     </h3>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold" data-testid={`text-metric-value-${idx}`}>
+                      <span className="text-2xl sm:text-3xl font-bold" data-testid={`text-metric-value-${idx}`}>
                         {card.metric.unit === 'percentage' ? `${card.metric.value}%` : 
                          card.metric.unit === 'minutes' ? `${card.metric.value} min` :
                          card.metric.value}
                       </span>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-xs sm:text-sm text-muted-foreground">
                         {card.metric.unit === 'count' ? 'items' : ''}
                       </span>
                     </div>
@@ -232,7 +232,7 @@ export default function Insights() {
         )}
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
         {sentimentLoading ? (
           <Card className="p-6">
             <div className="flex items-center justify-center h-64">
