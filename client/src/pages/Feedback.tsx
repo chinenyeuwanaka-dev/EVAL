@@ -100,22 +100,22 @@ export default function FeedbackPage() {
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-4xl font-semibold" data-testid="text-page-title">Feedback</h1>
-            <p className="text-muted-foreground mt-2">Every voice matters. Browse, submit, and respond to feedback to build stronger community connections.</p>
+            <h1 className="text-4xl font-semibold" data-testid="text-page-title">Community Policy Issues</h1>
+            <p className="text-muted-foreground mt-2">Every voice matters. Browse, submit, and respond to policy issues to build stronger community connections.</p>
           </div>
           <div className="flex gap-2">
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <Button data-testid="button-submit-feedback">
                   <Plus className="w-4 h-4 mr-2" />
-                  Submit Feedback
+                  Submit Policy Issue
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
-                  <DialogTitle>Submit Community Feedback</DialogTitle>
+                  <DialogTitle>Submit Policy Issue</DialogTitle>
                   <DialogDescription>
-                    Share your thoughts and experiences with us. Your feedback helps improve our community.
+                    Share your concerns, ideas, or feedback about community services. Your input helps improve our policies and programs.
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -125,10 +125,10 @@ export default function FeedbackPage() {
                       name="content"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Your Feedback</FormLabel>
+                          <FormLabel>Your Policy Issue or Feedback</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Tell us about your experience..."
+                              placeholder="Describe the issue, suggestion, or question you'd like to share..."
                               className="min-h-32"
                               data-testid="input-feedback-content"
                               {...field}

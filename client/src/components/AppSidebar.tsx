@@ -20,7 +20,7 @@ const menuItems = [
     icon: LayoutDashboard,
   },
   {
-    title: "Feedback",
+    title: "Policy Issues",
     url: "/feedback",
     icon: MessageSquare,
   },

@@ -3,7 +3,8 @@ import FeedbackTrendChart from "@/components/FeedbackTrendChart";
 import TopicsCloud from "@/components/TopicsCloud";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, AlertTriangle, Lightbulb } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TrendingUp, TrendingDown, AlertTriangle, Lightbulb, InfoIcon } from "lucide-react";
 
 export default function Insights() {
   const sentimentData = [
@@ -54,8 +55,33 @@ export default function Insights() {
   return (
     <div className="p-6 space-y-6" data-testid="page-insights">
       <div>
-        <h1 className="text-4xl font-semibold" data-testid="text-page-title">AI Insights</h1>
-        <p className="text-muted-foreground mt-2">AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
+        <div className="flex items-center gap-2 mb-2">
+          <h1 className="text-4xl font-semibold" data-testid="text-page-title">Community Feedback Insights</h1>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button 
+                type="button"
+                className="inline-flex items-center justify-center rounded-full hover-elevate focus:outline-none focus:ring-2 focus:ring-primary"
+                aria-label="Information about Community Feedback"
+                data-testid="button-info-feedback"
+              >
+                <InfoIcon className="w-5 h-5 text-muted-foreground" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-sm" data-testid="tooltip-feedback-info">
+              <div className="space-y-2">
+                <p className="font-semibold">What is Community Feedback?</p>
+                <p className="text-sm">Views from citizens and diaspora submitted to inform policy evaluation and design.</p>
+                <div className="text-sm space-y-1 mt-3">
+                  <p><span className="font-semibold">Who gives feedback:</span> Individuals, civil groups, SMEs, and diaspora communities</p>
+                  <p><span className="font-semibold">Who uses it:</span> Policymakers, evaluators, and program teams</p>
+                  <p><span className="font-semibold">Why:</span> To improve decisions with lived-experience evidence</p>
+                </div>
+              </div>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+        <p className="text-muted-foreground">Feedback from communities and diaspora to policymakers for evaluation. AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
       </div>
 
       <div className="space-y-4">
