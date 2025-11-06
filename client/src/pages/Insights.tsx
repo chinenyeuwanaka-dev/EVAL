@@ -139,7 +139,7 @@ export default function Insights() {
 
   return (
     <div className="p-6 space-y-6" data-testid="page-insights">
-      <div>
+      <header>
         <div className="flex items-center gap-2 mb-2">
           <h1 className="text-4xl font-semibold" data-testid="text-page-title">Community Feedback Insights</h1>
           <Tooltip>
@@ -167,16 +167,16 @@ export default function Insights() {
           </Tooltip>
         </div>
         <p className="text-muted-foreground">Feedback from communities and diaspora to policymakers for evaluation. AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
-      </div>
+      </header>
 
       <DateRangeFilter 
         value={dateRange} 
         onChange={setDateRange}
       />
 
-      <div className="space-y-4">
-        <h2 className="text-2xl font-semibold flex items-center gap-2">
-          <Lightbulb className="w-6 h-6 text-primary" />
+      <section aria-labelledby="metrics-heading" className="space-y-4">
+        <h2 id="metrics-heading" className="text-2xl font-semibold flex items-center gap-2">
+          <Lightbulb className="w-6 h-6 text-primary" aria-hidden="true" />
           M&E Key Performance Indicators
         </h2>
         {metricsLoading ? (
@@ -230,7 +230,7 @@ export default function Insights() {
             </div>
           </Card>
         )}
-      </div>
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {sentimentLoading ? (

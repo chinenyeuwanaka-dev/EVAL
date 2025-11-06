@@ -29,8 +29,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import CascadingGeographySelect from "@/components/CascadingGeographySelect";
+import ScreenReaderAnnouncement from "@/components/ScreenReaderAnnouncement";
+import { useState } from "react";
 
 export default function Submit() {
+  const [srMessage, setSrMessage] = useState("");
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -68,6 +71,7 @@ export default function Submit() {
 
   const submitMutation = useMutation({
     mutationFn: async (data: any) => {
+      setSrMessage("Submitting your policy issue...");
       return await apiRequest('POST', '/api/feedback', data);
     },
     onSuccess: (response: any) => {
@@ -75,6 +79,8 @@ export default function Submit() {
       queryClient.invalidateQueries({ queryKey: ['/api/analytics/dashboard'] });
       
       const receiptId = response?.id ? `EVAL-${String(response.id).padStart(6, '0')}` : 'EVAL-PENDING';
+      
+      setSrMessage(`Success! Your policy issue has been submitted. Receipt ID: ${receiptId}`);
       
       toast({
         title: "Submission Successful!",
@@ -93,6 +99,8 @@ export default function Submit() {
       form.reset();
     },
     onError: (error: any) => {
+      setSrMessage(`Submission failed: ${error.message || "Please check your connection and try again"}`);
+      
       toast({
         title: "Submission Failed",
         description: error.message || "We couldn't submit your feedback. Please check your connection and try again.",
@@ -107,6 +115,7 @@ export default function Submit() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20" data-testid="page-submit">
+      <ScreenReaderAnnouncement message={srMessage} politeness="assertive" />
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="mb-6">
           <Link href="/dashboard">
