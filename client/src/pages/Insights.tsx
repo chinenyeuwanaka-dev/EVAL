@@ -8,6 +8,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { TrendingUp, TrendingDown, AlertTriangle, Lightbulb, InfoIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
+import { Link } from "wouter";
+import type { MEIndicators, IndicatorResult } from "@shared/schema";
 
 interface SentimentSummary {
   positive: number;
@@ -55,6 +57,16 @@ export default function Insights() {
     },
   });
 
+  // Fetch M&E metrics with date filter
+  const { data: meMetrics, isLoading: metricsLoading } = useQuery<MEIndicators>({
+    queryKey: ['/api/indicators', dateFilter.periodStart, dateFilter.periodEnd],
+    queryFn: async () => {
+      const response = await fetch(`/api/indicators?${queryString}`);
+      if (!response.ok) throw new Error('Failed to fetch M&E metrics');
+      return response.json();
+    },
+  });
+
   // Transform sentiment data for chart
   const sentimentData = sentimentSummary ? [
     { 
@@ -96,26 +108,34 @@ export default function Insights() {
     { date: 'Jun', positive: 240, neutral: 120, negative: 70 },
   ];
 
-  const keyInsights = [
+  // Transform M&E metrics into card data
+  const metricCards = meMetrics ? [
     {
-      title: "Rising satisfaction with community centers",
-      description: "Community center feedback has increased 15% with overwhelmingly positive sentiment (92%).",
-      type: "positive",
-      impact: "high",
+      metric: meMetrics.feedbackVolume,
+      icon: TrendingUp,
+      color: "default" as "default" | "secondary" | "destructive" | "outline",
     },
     {
-      title: "Road maintenance concerns growing",
-      description: "Road-related complaints up 12% this month, particularly in Upper Hutt region.",
-      type: "negative",
-      impact: "high",
+      metric: meMetrics.actionableRate,
+      icon: Lightbulb,
+      color: "default" as "default" | "secondary" | "destructive" | "outline",
     },
     {
-      title: "Public transport improvements noted",
-      description: "Positive mentions of schedule improvements, but weekend service still needs attention.",
-      type: "neutral",
-      impact: "medium",
+      metric: meMetrics.avgResponseTime,
+      icon: TrendingUp,
+      color: "secondary" as "default" | "secondary" | "destructive" | "outline",
     },
-  ];
+    {
+      metric: meMetrics.slaComplianceRate,
+      icon: meMetrics.slaComplianceRate.value >= 80 ? TrendingUp : TrendingDown,
+      color: (meMetrics.slaComplianceRate.value >= 80 ? "default" : "destructive") as "default" | "secondary" | "destructive" | "outline",
+    },
+    {
+      metric: meMetrics.qualityScore,
+      icon: meMetrics.qualityScore.value >= 70 ? TrendingUp : AlertTriangle,
+      color: (meMetrics.qualityScore.value >= 70 ? "default" : "destructive") as "default" | "secondary" | "destructive" | "outline",
+    },
+  ] : [];
 
   return (
     <div className="p-6 space-y-6" data-testid="page-insights">
@@ -157,38 +177,59 @@ export default function Insights() {
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold flex items-center gap-2">
           <Lightbulb className="w-6 h-6 text-primary" />
-          Key Insights
+          M&E Key Performance Indicators
         </h2>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {keyInsights.map((insight, idx) => (
-            <Card key={idx} className="p-6 hover-elevate" data-testid={`card-insight-${idx}`}>
-              <div className="flex items-start justify-between mb-3">
-                <Badge 
-                  variant={insight.type === 'positive' ? 'default' : insight.type === 'negative' ? 'destructive' : 'secondary'}
-                  data-testid={`badge-insight-type-${idx}`}
-                >
-                  {insight.type === 'positive' ? (
-                    <TrendingUp className="w-3 h-3 mr-1" />
-                  ) : insight.type === 'negative' ? (
-                    <TrendingDown className="w-3 h-3 mr-1" />
-                  ) : (
-                    <AlertTriangle className="w-3 h-3 mr-1" />
-                  )}
-                  {insight.type}
-                </Badge>
-                <Badge variant="outline" data-testid={`badge-insight-impact-${idx}`}>
-                  {insight.impact} impact
-                </Badge>
-              </div>
-              <h3 className="text-lg font-semibold mb-2" data-testid={`text-insight-title-${idx}`}>
-                {insight.title}
-              </h3>
-              <p className="text-sm text-muted-foreground" data-testid={`text-insight-description-${idx}`}>
-                {insight.description}
-              </p>
-            </Card>
-          ))}
-        </div>
+        {metricsLoading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="p-6">
+                <div className="flex items-center justify-center h-32">
+                  <p className="text-muted-foreground">Loading metrics...</p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        ) : metricCards.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {metricCards.map((card, idx) => {
+              const Icon = card.icon;
+              return (
+                <Link key={idx} href={`/metrics/${card.metric.code}`}>
+                  <Card className="p-6 hover-elevate cursor-pointer" data-testid={`card-metric-${card.metric.code}`}>
+                    <div className="flex items-start justify-between mb-3">
+                      <Badge variant={card.color} data-testid={`badge-metric-code-${idx}`}>
+                        <Icon className="w-3 h-3 mr-1" />
+                        {card.metric.code}
+                      </Badge>
+                      <Badge variant="outline" data-testid={`badge-metric-unit-${idx}`}>
+                        {card.metric.unit}
+                      </Badge>
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2" data-testid={`text-metric-name-${idx}`}>
+                      {card.metric.name}
+                    </h3>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-3xl font-bold" data-testid={`text-metric-value-${idx}`}>
+                        {card.metric.unit === 'percentage' ? `${card.metric.value}%` : 
+                         card.metric.unit === 'minutes' ? `${card.metric.value} min` :
+                         card.metric.value}
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {card.metric.unit === 'count' ? 'items' : ''}
+                      </span>
+                    </div>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="p-6">
+            <div className="flex items-center justify-center h-32">
+              <p className="text-muted-foreground" data-testid="text-empty-metrics">No metrics data available for this time period</p>
+            </div>
+          </Card>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

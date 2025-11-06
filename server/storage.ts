@@ -88,6 +88,7 @@ export interface IStorage {
   calculateIndicators(filters: IndicatorFilters): Promise<MEIndicators>;
   saveIndicatorFact(fact: InsertIndicatorFact): Promise<IndicatorFact>;
   getIndicatorFacts(filters: IndicatorFilters): Promise<IndicatorFact[]>;
+  getIndicatorFactsPaginated(indicatorCode: string, page: number, limit: number, filters?: IndicatorFilters): Promise<{ facts: IndicatorFact[]; total: number }>;
 
   // M&E: Evaluation Documents
   createEvaluationDocument(docData: InsertEvaluationDocument): Promise<EvaluationDocument>;
@@ -529,6 +530,44 @@ export class DatabaseStorage implements IStorage {
     }
     
     return await db.select().from(indicatorFacts).orderBy(desc(indicatorFacts.computedAt)).limit(100);
+  }
+
+  async getIndicatorFactsPaginated(
+    indicatorCode: string, 
+    page: number = 1, 
+    limit: number = 20, 
+    filters?: IndicatorFilters
+  ): Promise<{ facts: IndicatorFact[]; total: number }> {
+    const conditions: any[] = [eq(indicatorFacts.indicatorCode, indicatorCode)];
+    
+    if (filters?.gender) conditions.push(eq(indicatorFacts.gender, filters.gender));
+    if (filters?.ageGroup) conditions.push(eq(indicatorFacts.ageGroup, filters.ageGroup));
+    if (filters?.region) conditions.push(eq(indicatorFacts.region, filters.region));
+    if (filters?.channel) conditions.push(eq(indicatorFacts.channel, filters.channel));
+    if (filters?.topic) conditions.push(eq(indicatorFacts.topic, filters.topic));
+    if (filters?.periodStart) conditions.push(sql`${indicatorFacts.periodStart} >= ${filters.periodStart}`);
+    if (filters?.periodEnd) conditions.push(sql`${indicatorFacts.periodEnd} <= ${filters.periodEnd}`);
+
+    const whereClause = conditions.length === 1 ? conditions[0] : and(...conditions);
+    
+    // Get total count
+    const countResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(indicatorFacts)
+      .where(whereClause);
+    const total = Number(countResult[0]?.count || 0);
+
+    // Get paginated results
+    const offset = (page - 1) * limit;
+    const facts = await db
+      .select()
+      .from(indicatorFacts)
+      .where(whereClause)
+      .orderBy(desc(indicatorFacts.computedAt))
+      .limit(limit)
+      .offset(offset);
+
+    return { facts, total };
   }
 
   // M&E - Evaluation Documents

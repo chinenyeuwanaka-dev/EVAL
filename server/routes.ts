@@ -310,6 +310,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   /**
+   * GET /api/metrics/:code - Get paginated indicator facts for a specific metric
+   * Path params:
+   *   - code: Indicator code (ENG-01, ENG-02, EFF-01, RES-01, RES-02)
+   * Query params:
+   *   - page: Page number (default: 1)
+   *   - limit: Results per page (default: 20)
+   *   - gender, ageGroup, region, channel, topic, periodStart, periodEnd: Filters
+   */
+  app.get("/api/metrics/:code", async (req, res) => {
+    try {
+      const indicatorCode = req.params.code;
+      const page = req.query.page ? parseInt(req.query.page as string) : 1;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      
+      const filters: IndicatorFilters = {
+        gender: req.query.gender as string | undefined,
+        ageGroup: req.query.ageGroup as string | undefined,
+        region: req.query.region as string | undefined,
+        channel: req.query.channel as string | undefined,
+        topic: req.query.topic as string | undefined,
+        periodStart: req.query.periodStart ? new Date(req.query.periodStart as string) : undefined,
+        periodEnd: req.query.periodEnd ? new Date(req.query.periodEnd as string) : undefined,
+      };
+
+      const result = await storage.getIndicatorFactsPaginated(indicatorCode, page, limit, filters);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching metric details:", error);
+      res.status(500).json({ error: "Failed to fetch metric details" });
+    }
+  });
+
+  /**
    * PATCH /api/feedback/:id/response - Mark feedback as responded
    * Body: { firstResponseAt?: Date } (defaults to now)
    */
