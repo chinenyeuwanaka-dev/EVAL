@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare, BarChart3, Users, Zap, CheckCircle, ArrowRight, Target, TrendingUp, Vote } from "lucide-react";
 import { Link } from "wouter";
+import ThemeToggle from "@/components/ThemeToggle";
 import heroImage from "@assets/generated_images/Community_engagement_town_hall_19eef7aa.png";
 import dashboardImage from "@assets/generated_images/Analytics_dashboard_interface_6c840692.png";
 import smsImage from "@assets/generated_images/Person_sending_SMS_feedback_ba573d0f.png";
@@ -65,11 +66,14 @@ export default function Landing() {
             <Target className="w-8 h-8 text-primary animate-bounce-slow" aria-hidden="true" />
             <span className="text-2xl font-bold" data-testid="text-logo">EVAL</span>
           </div>
-          <Link href="/dashboard">
-            <Button variant="outline" data-testid="button-login" className="hover-lift">
-              Admin Login
-            </Button>
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link href="/dashboard">
+              <Button variant="outline" data-testid="button-login" className="hover-lift">
+                Admin Login
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 

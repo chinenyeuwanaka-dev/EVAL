@@ -46,6 +46,17 @@ Preferred communication style: Simple, everyday language.
 
 **State Management & Routing**: TanStack Query for server state management, enabling optimistic updates and caching. Wouter handles client-side routing.
 
+**Accessibility (WCAG 2.1 AA Compliance)**: The platform implements comprehensive accessibility features to ensure inclusive civic participation:
+- Skip-to-content links for keyboard navigation (appears on Tab focus)
+- ARIA labels on all icon-only buttons (theme toggle, sidebar trigger, close buttons)
+- Screen reader live regions (`role="status"`, `aria-live`) for dynamic content announcements
+- Proper form accessibility with `aria-describedby` linking inputs to helper text
+- Semantic HTML landmarks (`role="banner"`, `<header>`, `<section aria-labelledby>`)
+- Correct heading hierarchy (h1 → h2 → h3) throughout all pages
+- Decorative icons marked with `aria-hidden="true"`
+- Keyboard-accessible guided tour with Escape key support
+- Focus management for dialogs and modals
+
 ### Backend Architecture
 
 **Server**: Express.js with TypeScript on Node.js, providing a RESTful API with JSON responses. Employs Zod for input validation and middleware for logging and error handling.
