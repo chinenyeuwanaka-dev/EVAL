@@ -6,8 +6,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
+import GuidedTour from "@/components/GuidedTour";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
+import Submit from "@/pages/Submit";
 import Feedback from "@/pages/Feedback";
 import Insights from "@/pages/Insights";
 import Sources from "@/pages/Sources";
@@ -44,6 +46,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/submit" component={Submit} />
       <Route path="/dashboard">
         <DashboardLayout>
           <Dashboard />
@@ -94,6 +97,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Router />
+        <GuidedTour />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

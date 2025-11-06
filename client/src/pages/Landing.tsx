@@ -89,15 +89,17 @@ export default function Landing() {
                 Make informed decisions that truly represent your community's voice.
               </p>
               <div className="flex items-center gap-4 animate-fade-in-up animation-delay-400">
-                <Link href="/dashboard">
+                <Link href="/submit">
                   <Button size="lg" data-testid="button-get-started" className="hover-lift">
                     Get Started
                     <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
                   </Button>
                 </Link>
-                <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift">
-                  Submit Feedback
-                </Button>
+                <Link href="/submit">
+                  <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift">
+                    Submit Feedback
+                  </Button>
+                </Link>
               </div>
             </div>
 
@@ -309,9 +311,9 @@ export default function Landing() {
           <p className="text-xl mb-8 opacity-90 animate-fade-in-up animation-delay-200">
             Join forward-thinking civic organizations using AI to understand their communities better.
           </p>
-          <Link href="/dashboard">
+          <Link href="/submit">
             <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift">
-              Access Dashboard
+              Get Started
               <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
             </Button>
           </Link>

@@ -1,0 +1,227 @@
+Terminology, Copy, and IA (make “Feedback” unambiguous)
+
+Prompt 2 — Rename & explain “Feedback”
+
+Task: Replace ambiguous “Feedback” with “Submit Policy Issue” in navigation and buttons. On the Insights pages, keep “Community Feedback” but add a one-sentence explainer: “Feedback from communities and diaspora to policymakers for evaluation.” Add tooltips to clarify “who → whom → why.”
+Acceptance criteria:
+
+All main CTAs read Submit Policy Issue.
+
+Insights header includes a 1-line explainer; tooltips render on info icons.
+(Refs: “Feedback terminology is unclear; replace or define,” “Add explanatory notes.”) 
+
+2 User Testing Findings Summary…
+
+ 
+
+Assignment User Testing Session…
+
+Prompt 3 — Top-level navigation
+
+Task: Implement a top nav: Home, About, Projects/Modules, Insights (M&E), Sources, Proposals, Contact, Admin. Add an About page with a crisp “What Eval is / who it’s for / data flows.” Add Help panel (modal) accessible from every page.
+Acceptance criteria:
+
+IA matches labels above.
+
+About + Help are reachable in ≤1 click from anywhere.
+(Refs: “Wanted Home/About/Projects/Sources/Contact,” “No About/Help page.”) 
+
+2 User Testing Findings Summary…
+
+Make the primary tasks work (buttons, forms, success states)
+
+Prompt 4 — Activate Submit + Admin buttons
+
+Task: Make Submit Policy Issue open a working form with validation (title, category, location, source channel, description, optional file). Show success toast + receipt ID + ‘View in Insights’ link after submit. Make Admin Login route to /admin (role-gated).
+Acceptance criteria:
+
+Both buttons are clickable and complete flows end with visible confirmation.
+
+Cypress test covers happy path + required field errors.
+(Refs: “Buttons not functional,” “Data input first,” “Instant confirmation desired.”) 
+
+2 User Testing Findings Summary…
+
+ 
+
+Assignment User Testing Session…
+
+Admin vs User (role separation)
+
+Prompt 5 — Separate admin workspace
+
+Task: Create /admin with tabs: Submissions (moderate/approve), Metrics (engagement KPIs), Settings (channels, regions). Hide admin nav for non-admins.
+Acceptance criteria:
+
+Non-admin users can’t access /admin (redirect + toast).
+
+Admin panel shows queue and approve/deny actions.
+(Refs: “Admin should be distinct; admin login acts like user login.”) 
+
+2 User Testing Findings Summary…
+
+ 
+
+Assignment User Testing Session…
+
+Insights (M&E) — fix filters, clicks, empty states
+
+Prompt 6 — Region hierarchy + filter fixes
+
+Task: Replace local place list with Continent → Country → State/Province → LGA cascade. Add Last 7 / 30 / 90 days date filter. Ensure filters run queries and charts update without full reload.
+Acceptance criteria:
+
+Region pickers reflect African hierarchy.
+
+Date range selector works; no full-page refresh.
+
+“No data yet” empty state with import CTA.
+(Refs: “Regional scope mismatch,” “Add last 7/30 days,” “M&E filters broken.”) 
+
+2 User Testing Findings Summary…
+
+Prompt 7 — Click-through metrics
+
+Task: Make headline cards (e.g., Active Regions, Submissions, Sentiment) clickable → detail pages with tables and CSV/JSON export.
+Acceptance criteria:
+
+Each metric card routes to a detail view with pagination + export.
+(Refs: “Clicking each metric should open detailed data.”) 
+
+2 User Testing Findings Summary…
+
+Prompt 8 — Sources and Sentiment filters
+
+Task: Ensure Source filter (All/SMS/Webform/Social) and Sentiment (All/Positive/Negative) re-query data and update all linked components.
+Acceptance criteria:
+
+Filters are functional; URL query params reflect state.
+(Refs: “Users liked these filters—make sure they actually work across views.”) 
+
+2 User Testing Findings Summary…
+
+Proposals & Voting (polish what’s working)
+
+Prompt 9 — Proposals page enhancements
+
+Task: Keep smooth create/vote flow. Add Share (copy link, X/WhatsApp), and an Upload supporting doc step.
+Acceptance criteria:
+
+Share works; file attachments stored and visible on detail page.
+(Refs: “Proposals worked; add sharing; uploads attempted.”) 
+
+2 User Testing Findings Summary…
+
+Data upload, exports, and confirmations
+
+Prompt 10 — Upload and export
+
+Task: On /submit, allow CSV/Excel upload with mapping (column → field). On Insights, add Download report (PDF/CSV) keeping active filters.
+Acceptance criteria:
+
+Upload shows a preview + mapping step.
+
+Exports include filter summary in metadata.
+(Refs: “Uploaded a document, downloaded report—keep and harden.”) 
+
+2 User Testing Findings Summary…
+
+Accessibility, performance, reliability
+
+Prompt 11 — A11y & keyboard nav
+
+Task: Ensure every modal is keyboard reachable, all icons have labels, contrast ok in light/dark, and charts have text summaries.
+Acceptance criteria:
+
+Lighthouse a11y ≥ 95; pa11y passes on key routes.
+(Refs: dark mode praised; make it robust.) 
+
+2 User Testing Findings Summary…
+
+Prompt 12 — Loading + error states
+
+Task: Add skeleton loaders and toast errors for each async call.
+Acceptance criteria:
+
+No blank pages during fetch; graceful error messaging.
+(Refs: “Empty states were confusing.”) 
+
+Assignment User Testing Session…
+
+Copy blocks you can paste (tooltips & empty states)
+
+Prompt 13 — Tooltip pack
+
+Task: Add these strings to i18n and render on info icons:
+
+What is ‘Community Feedback’? “Views from citizens and diaspora submitted to inform policy evaluation and design.”
+
+Who gives feedback? “Individuals, civil groups, SMEs, and diaspora communities.”
+
+Who uses it? “Policymakers, evaluators, and program teams.”
+
+Why? “To improve decisions with lived-experience evidence.”
+(Refs: “Explain who→whom→why.”) 
+
+Assignment User Testing Session…
+
+Prompt 14 — Empty state block
+
+Task: For Insights with no data, show: title, 1-line explainer, and buttons “Submit Policy Issue” + “Import CSV/Excel”.
+Copy: “No insights yet. Add your first policy issue or import existing data to see trends.”
+(Refs: “Empty dashboard is frustrating.”) 
+
+2 User Testing Findings Summary…
+
+Admin moderation and MEL
+
+Prompt 15 — Admin moderation + audit trail
+
+Task: Add status pipeline: Pending → Approved → Published; keep audit log (who approved, when).
+Acceptance criteria:
+
+Status chips visible on tables; filterable by status.
+(Refs: “Admin needs moderation and analytics.”) 
+
+Assignment User Testing Session…
+
+Prompt 16 — MEL tabs on Insights
+
+Task: Add a “How to read these metrics” collapsible panel with definitions (denominator, data freshness, source coverage).
+Acceptance criteria:
+
+Panel defaults open first visit, then remembers preference.
+(Refs: “How to read these metrics helped—make it consistent.”) 
+
+2 User Testing Findings Summary…
+
+Region & privacy considerations
+
+Prompt 17 — Region presets + privacy banner
+
+Task: Default region list to Africa pathways (Continent→Country→State/LGA). Add a privacy/data use banner explaining WhatsApp/SMS ingestion with a link to policy.
+Acceptance criteria:
+
+Regional list starts at Africa; privacy link present on every page footer.
+(Refs: “Region mismatch; consider privacy early.”) 
+
+2 User Testing Findings Summary…
+
+QA script (paste into Replit test runner/Cypress)
+
+Prompt 18 — Cypress happy path
+
+Task: Create tests for:
+
+Landing → Get Started → /submit
+
+Submit policy issue → success toast + receipt → View in Insights deep-link shows record
+
+Filters (source/sentiment/region/date) update charts + URL params
+
+Metric card click-through → detail view → Export CSV
+
+Admin login hides for non-admins; /admin shows moderation queue for admins
+
+Tour triggers on first load; set localStorage and confirm no second run
+(Refs: primary blockers + must-work flows.)

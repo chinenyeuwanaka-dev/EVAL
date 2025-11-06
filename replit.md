@@ -6,6 +6,19 @@ EVAL is a comprehensive civic engagement platform integrating three core systems
 
 The platform offers multi-channel feedback collection with AI-powered sentiment analysis, a deliberative democracy system for proposals with various voting mechanisms and AI-summarized discussions, and real-time Monitoring & Evaluation (M&E) metrics to track engagement, efficiency, and resolution quality. EVAL aims to provide clear, accessible data for improved governance and social program impact assessment.
 
+## Onboarding Flow
+
+**Entry Point**: The platform features a redesigned onboarding experience that routes users directly to actionable content:
+- Landing page "Get Started" button routes to `/submit` (policy issue submission page)
+- Dedicated full-page submission form for citizens to share feedback immediately
+
+**Guided Tour**: First-time visitors receive an auto-opening guided tour (1 second after page load) featuring:
+- 5 interactive steps highlighting key platform features
+- Keyboard accessible (Esc to close, focus trapped in dialog)
+- Next/Back/Skip button navigation with visual progress indicators
+- LocalStorage persistence (`tour_completed=true`) to prevent repeat displays
+- Tour steps cover: Welcome, Submit Policy Issues, Explore M&E Metrics, Manage Sources, and Proposals/Voting
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
