@@ -59,11 +59,11 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background" data-testid="page-landing">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50 animate-fade-in">
+      <header className="border-b sticky top-0 bg-background/95 backdrop-blur-sm z-50 animate-fade-in" role="banner">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Target className="w-8 h-8 text-primary animate-bounce-slow" />
-            <h1 className="text-2xl font-bold" data-testid="text-logo">EVAL</h1>
+            <Target className="w-8 h-8 text-primary animate-bounce-slow" aria-hidden="true" />
+            <span className="text-2xl font-bold" data-testid="text-logo">EVAL</span>
           </div>
           <Link href="/dashboard">
             <Button variant="outline" data-testid="button-login" className="hover-lift">
@@ -73,7 +73,7 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-hidden" aria-label="Hero section">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-primary/5 animate-gradient"></div>
         <div className="relative max-w-7xl mx-auto px-6 py-24">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -81,9 +81,9 @@ export default function Landing() {
               <Badge className="mb-4 animate-fade-in" data-testid="badge-hero">
                 Community Engagement Platform
               </Badge>
-              <h2 className="text-6xl font-bold mb-6 animate-fade-in-up" data-testid="text-hero-title">
+              <h1 className="text-6xl font-bold mb-6 animate-fade-in-up" data-testid="text-hero-title">
                 Listen to Your Community
-              </h2>
+              </h1>
               <p className="text-xl text-muted-foreground mb-8 animate-fade-in-up animation-delay-200" data-testid="text-hero-description">
                 Collect, analyze, and act on community feedback with AI-powered insights. 
                 Make informed decisions that truly represent your community's voice.
@@ -116,13 +116,13 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10">
+      <section className="py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10" aria-labelledby="fundamentals-heading">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16 animate-fade-in-up">
             <Badge className="mb-4">Platform Overview</Badge>
-            <h3 className="text-4xl font-bold mb-4" data-testid="text-fundamentals-title">
+            <h2 id="fundamentals-heading" className="text-4xl font-bold mb-4" data-testid="text-fundamentals-title">
               Three Integrated Systems
-            </h3>
+            </h2>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
               EVAL combines feedback collection, deliberative democracy, and impact measurement into one comprehensive civic engagement platform
             </p>
@@ -193,12 +193,12 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-24 bg-muted/30">
+      <section className="py-24 bg-muted/30" aria-labelledby="features-heading">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16 animate-fade-in-up">
-            <h3 className="text-4xl font-bold mb-4" data-testid="text-features-title">
+            <h2 id="features-heading" className="text-4xl font-bold mb-4" data-testid="text-features-title">
               Powerful Features for Community Engagement
-            </h3>
+            </h2>
             <p className="text-lg text-muted-foreground">
               Everything you need to understand and respond to community needs
             </p>
