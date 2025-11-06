@@ -4,7 +4,7 @@ import TopicsCloud from "@/components/TopicsCloud";
 import DateRangeFilter, { type DateRangePreset, getDateRangeFromPreset } from "@/components/DateRangeFilter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TrendingUp, TrendingDown, AlertTriangle, Lightbulb, InfoIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
@@ -142,8 +142,8 @@ export default function Insights() {
       <header>
         <div className="flex items-center gap-2 mb-2">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold" data-testid="text-page-title">Community Feedback Insights</h1>
-          <Tooltip>
-            <TooltipTrigger asChild>
+          <Popover>
+            <PopoverTrigger asChild>
               <button 
                 type="button"
                 className="inline-flex items-center justify-center rounded-full hover-elevate focus:outline-none focus:ring-2 focus:ring-primary min-h-11 min-w-11"
@@ -152,8 +152,8 @@ export default function Insights() {
               >
                 <InfoIcon className="w-5 h-5 text-muted-foreground" />
               </button>
-            </TooltipTrigger>
-            <TooltipContent className="max-w-sm" data-testid="tooltip-feedback-info">
+            </PopoverTrigger>
+            <PopoverContent className="max-w-sm" data-testid="popover-feedback-info">
               <div className="space-y-2">
                 <p className="font-semibold">What is Community Feedback?</p>
                 <p className="text-sm">Views from citizens and diaspora submitted to inform policy evaluation and design.</p>
@@ -163,8 +163,8 @@ export default function Insights() {
                   <p><span className="font-semibold">Why:</span> To improve decisions with lived-experience evidence</p>
                 </div>
               </div>
-            </TooltipContent>
-          </Tooltip>
+            </PopoverContent>
+          </Popover>
         </div>
         <p className="text-sm sm:text-base text-muted-foreground">Feedback from communities and diaspora to policymakers for evaluation. AI-powered analysis reveals hidden patterns and helps you make data-driven decisions that improve lives.</p>
       </header>
