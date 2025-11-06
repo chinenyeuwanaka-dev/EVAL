@@ -15,8 +15,9 @@ import { insertProposalSchema, type ProposalWithStats } from "@shared/schema";
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, TrendingUp, MessageSquare, Users, CheckCircle2 } from "lucide-react";
+import { Plus, TrendingUp, MessageSquare, Users, CheckCircle2, Vote } from "lucide-react";
 import { getSectorConfig, getSectorBadgeClasses } from "@/lib/sectorColors";
+import EmptyState from "@/components/EmptyState";
 
 const proposalFormSchema = insertProposalSchema.extend({
   title: z.string().min(5, "Title must be at least 5 characters"),
@@ -302,21 +303,20 @@ export default function Proposals() {
           ))}
         </div>
       ) : (
-        <Card className="p-12">
-          <div className="text-center space-y-4">
-            <TrendingUp className="h-12 w-12 mx-auto text-muted-foreground" />
-            <div>
-              <h3 className="text-lg font-semibold mb-2">No Proposals Yet</h3>
-              <p className="text-muted-foreground mb-4">
-                Be the first to propose a policy for community deliberation
-              </p>
-              <Button onClick={() => setIsDialogOpen(true)} data-testid="button-create-first-proposal">
-                <Plus className="h-4 w-4 mr-2" />
-                Create First Proposal
-              </Button>
-            </div>
-          </div>
-        </Card>
+        <EmptyState
+          icon={Vote}
+          title="No Proposals Yet"
+          description="Shape your community's future through democratic deliberation. Create a proposal to gather diverse perspectives, engage in structured debate, and make collective decisions on important policy issues."
+          primaryAction={{
+            label: "Submit Policy Issue First",
+            href: "/submit"
+          }}
+          secondaryAction={{
+            label: "Learn About NodePulse",
+            href: "/about"
+          }}
+          iconColor="text-purple-600"
+        />
       )}
     </div>
   );

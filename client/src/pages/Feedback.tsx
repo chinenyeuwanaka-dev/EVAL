@@ -1,5 +1,6 @@
 import FeedbackCard from "@/components/FeedbackCard";
 import FilterPanel from "@/components/FilterPanel";
+import EmptyState from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +21,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Download, Search, Plus } from "lucide-react";
+import { Download, Search, Plus, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -269,9 +270,26 @@ export default function FeedbackPage() {
               </div>
 
               {filteredFeedback.length === 0 ? (
-                <Card className="p-8 text-center">
-                  <p className="text-muted-foreground">No feedback found. Be the first to submit!</p>
-                </Card>
+                searchTerm ? (
+                  <Card className="p-8 text-center">
+                    <p className="text-muted-foreground">No policy issues match your search. Try different keywords.</p>
+                  </Card>
+                ) : (
+                  <EmptyState
+                    icon={MessageCircle}
+                    title="No Policy Issues Yet"
+                    description="Be the first to share community feedback! Submit a policy issue to help decision-makers understand what matters to citizens. Your voice can spark important conversations and drive positive change."
+                    primaryAction={{
+                      label: "Submit Policy Issue",
+                      href: "/submit"
+                    }}
+                    secondaryAction={{
+                      label: "Learn How It Works",
+                      href: "/about"
+                    }}
+                    iconColor="text-blue-600"
+                  />
+                )
               ) : (
                 filteredFeedback.map((feedback) => (
                   <FeedbackCard
