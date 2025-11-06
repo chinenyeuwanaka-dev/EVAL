@@ -11,6 +11,7 @@ import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import Submit from "@/pages/Submit";
 import About from "@/pages/About";
+import Help from "@/pages/Help";
 import Feedback from "@/pages/Feedback";
 import Insights from "@/pages/Insights";
 import Sources from "@/pages/Sources";
@@ -49,6 +50,11 @@ function Router() {
       <Route path="/" component={Landing} />
       <Route path="/submit" component={Submit} />
       <Route path="/about" component={About} />
+      <Route path="/help">
+        <DashboardLayout>
+          <Help />
+        </DashboardLayout>
+      </Route>
       <Route path="/dashboard">
         <DashboardLayout>
           <Dashboard />
