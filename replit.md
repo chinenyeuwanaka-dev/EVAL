@@ -26,6 +26,14 @@ The platform offers multi-channel feedback collection with AI-powered sentiment 
 - LocalStorage persistence (`tour_completed=true`) to prevent repeat displays
 - Tour steps cover: Welcome, Submit Policy Issues, Explore M&E Metrics, Manage Sources, and Proposals/Voting
 
+**African Geographic Hierarchy**: The submission form features a cascading geographic selector:
+- Four-level hierarchy: Continent → Country → State/Province → LGA (Local Government Area)
+- Covers 5 African countries (Nigeria, Kenya, Ghana, South Africa, Ethiopia) with 4-5 states each
+- JSON-based storage in region field: `{"country":"NG","state":"LA","lga":"Ikeja"}`
+- Dependent dropdowns: selecting a country enables states, selecting a state enables LGAs
+- Form reset properly clears all selections
+- Helper utilities in `africanGeography.ts` for cascading logic and formatted path display
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
