@@ -11,6 +11,13 @@ The platform offers multi-channel feedback collection with AI-powered sentiment 
 **Entry Point**: The platform features a redesigned onboarding experience that routes users directly to actionable content:
 - Landing page "Get Started" button routes to `/submit` (policy issue submission page)
 - Dedicated full-page submission form for citizens to share feedback immediately
+- New `/about` page provides comprehensive platform explanation
+
+**About Page** (`/about`): Explains EVAL's purpose, audience, and data flows:
+- Three-card overview: What is EVAL? Who is it for? Why EVAL?
+- Five-step data flow visualization (Community Input → AI Analysis → Insights → Deliberation → Impact)
+- Clear CTAs: Submit Policy Issue, View Proposals, See Our Impact
+- Accessible from sidebar navigation under Support section
 
 **Guided Tour**: First-time visitors receive an auto-opening guided tour (1 second after page load) featuring:
 - 5 interactive steps highlighting key platform features
