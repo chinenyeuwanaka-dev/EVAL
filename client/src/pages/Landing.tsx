@@ -94,15 +94,15 @@ export default function Landing() {
                 Make informed decisions that truly represent your community's voice.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 animate-fade-in-up animation-delay-400">
-                <Link href="/submit" className="w-full sm:w-auto">
-                  <Button size="lg" data-testid="button-get-started" className="hover-lift w-full sm:w-auto min-h-11">
-                    Get Started
+                <Link href="/feedback" className="w-full sm:w-auto">
+                  <Button size="lg" data-testid="button-community-feedback" className="hover-lift w-full sm:w-auto min-h-11">
+                    Community Feedback
                     <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
                   </Button>
                 </Link>
-                <Link href="/submit" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" data-testid="button-submit-feedback" className="hover-lift w-full sm:w-auto min-h-11">
-                    Submit Feedback
+                <Link href="/admin-login" className="w-full sm:w-auto">
+                  <Button variant="outline" size="lg" data-testid="button-admin-access" className="hover-lift w-full sm:w-auto min-h-11">
+                    Admin Access
                   </Button>
                 </Link>
               </div>
@@ -121,39 +121,75 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10" aria-labelledby="fundamentals-heading">
+      <section className="py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10" aria-labelledby="main-functions-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8 sm:mb-12 lg:mb-16 animate-fade-in-up">
-            <Badge className="mb-4">Platform Overview</Badge>
-            <h2 id="fundamentals-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4" data-testid="text-fundamentals-title">
-              Three Integrated Systems
+            <Badge className="mb-4">Three Main Functions</Badge>
+            <h2 id="main-functions-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4" data-testid="text-main-functions-title">
+              How to Use EVAL
             </h2>
             <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto px-4">
-              EVAL combines feedback collection, deliberative democracy, and impact measurement into one comprehensive civic engagement platform
+              Choose how you want to participate and engage with your community
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-8 sm:mb-12 lg:mb-16">
-            {fundamentals.map((item, idx) => (
+            <Link href="/feedback">
               <Card 
-                key={idx} 
-                className="hover-elevate animate-fade-in-up border-2"
-                style={{ animationDelay: `${idx * 150}ms` }}
-                data-testid={`card-fundamental-${idx}`}
+                className="hover-elevate animate-fade-in-up border-2 cursor-pointer h-full"
+                data-testid="card-community-feedback"
               >
                 <CardHeader>
-                  <div className="p-3 bg-primary/10 rounded-lg inline-block mb-3 animate-icon-bounce">
-                    <item.icon className="w-8 h-8 text-primary" />
+                  <div className="p-3 bg-blue-500/10 rounded-lg inline-block mb-3 animate-icon-bounce">
+                    <MessageSquare className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                   </div>
-                  <CardTitle className="text-xl">{item.title}</CardTitle>
+                  <CardTitle className="text-xl">Community Feedback</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-sm leading-relaxed">
-                    {item.description}
+                    View and analyze feedback from citizens about policy issues affecting their communities
                   </CardDescription>
                 </CardContent>
               </Card>
-            ))}
+            </Link>
+
+            <Link href="/feedback-form">
+              <Card 
+                className="hover-elevate animate-fade-in-up border-2 cursor-pointer h-full"
+                data-testid="card-survey-form"
+              >
+                <CardHeader>
+                  <div className="p-3 bg-green-500/10 rounded-lg inline-block mb-3 animate-icon-bounce">
+                    <BarChart3 className="w-8 h-8 text-green-600 dark:text-green-400" />
+                  </div>
+                  <CardTitle className="text-xl">M&E Survey Form</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-sm leading-relaxed">
+                    Submit structured feedback following World Bank Monitoring & Evaluation standards for evidence-based policymaking
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Link href="/proposals">
+              <Card 
+                className="hover-elevate animate-fade-in-up border-2 cursor-pointer h-full"
+                data-testid="card-proposals"
+              >
+                <CardHeader>
+                  <div className="p-3 bg-purple-500/10 rounded-lg inline-block mb-3 animate-icon-bounce">
+                    <Vote className="w-8 h-8 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <CardTitle className="text-xl">Community Proposals</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-sm leading-relaxed">
+                    Deliberate on proposals, view arguments, and participate in democratic voting on community decisions
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
 
           <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20 border-2">

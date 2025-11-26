@@ -10,19 +10,32 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3, Info } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3, Info, FileText } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
-const menuItems = [
+const mainFunctions = [
+  {
+    title: "Community Feedback",
+    url: "/feedback",
+    icon: MessageSquare,
+  },
+  {
+    title: "M&E Survey Form",
+    url: "/feedback-form",
+    icon: FileText,
+  },
+  {
+    title: "Community Proposals",
+    url: "/proposals",
+    icon: Vote,
+  },
+];
+
+const analyticsItems = [
   {
     title: "Dashboard",
     url: "/dashboard",
     icon: LayoutDashboard,
-  },
-  {
-    title: "Policy Issues",
-    url: "/feedback",
-    icon: MessageSquare,
   },
   {
     title: "Insights",
@@ -30,25 +43,14 @@ const menuItems = [
     icon: Lightbulb,
   },
   {
-    title: "Sources",
-    url: "/sources",
-    icon: Radio,
-  },
-];
-
-const metricsItems = [
-  {
     title: "M&E Metrics",
     url: "/me-metrics",
     icon: BarChart3,
   },
-];
-
-const nodePulseItems = [
   {
-    title: "Proposals",
-    url: "/proposals",
-    icon: Vote,
+    title: "Feedback Sources",
+    url: "/sources",
+    icon: Radio,
   },
 ];
 
@@ -83,13 +85,13 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Feedback Collection</SidebarGroupLabel>
+          <SidebarGroupLabel>Main Functions</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {mainFunctions.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={location === item.url}>
-                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
+                  <SidebarMenuButton asChild isActive={location === item.url || location.startsWith(item.url)}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
                       <item.icon className="w-4 h-4" />
                       <span>{item.title}</span>
                     </Link>
@@ -101,31 +103,13 @@ export default function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>M&amp;E (Monitoring)</SidebarGroupLabel>
+          <SidebarGroupLabel>Analytics & Administration</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {metricsItems.map((item) => (
+              {analyticsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={location.startsWith(item.url)}>
-                    <Link href={item.url} data-testid={`link-me-metrics`}>
-                      <item.icon className="w-4 h-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>NodePulse Democracy</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {nodePulseItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={location.startsWith(item.url)}>
-                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase()}`}>
+                  <SidebarMenuButton asChild isActive={location === item.url || location.startsWith(item.url)}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(/\s+/g, '-')}`}>
                       <item.icon className="w-4 h-4" />
                       <span>{item.title}</span>
                     </Link>
