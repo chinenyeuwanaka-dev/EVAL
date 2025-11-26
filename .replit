@@ -62,10 +62,6 @@ externalPort = 5173
 localPort = 45065
 externalPort = 3002
 
-[[ports]]
-localPort = 46417
-externalPort = 8081
-
 [env]
 PORT = "5000"
 

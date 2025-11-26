@@ -76,6 +76,7 @@ export default function MEMetrics() {
   const [selectedChannel, setSelectedChannel] = useState<string>("all");
   const [selectedSector, setSelectedSector] = useState<string>("all");
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [showImages] = useState(true);
   const [uploadForm, setUploadForm] = useState({
     title: "",
     documentType: "policy",
