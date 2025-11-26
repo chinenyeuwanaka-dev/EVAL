@@ -21,6 +21,7 @@ import Proposals from "@/pages/Proposals";
 import ProposalDetail from "@/pages/ProposalDetail";
 import MEMetrics from "@/pages/MEMetrics";
 import MetricDetail from "@/pages/MetricDetail";
+import FeedbackForm from "@/pages/FeedbackForm";
 import NotFound from "@/pages/not-found";
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -53,6 +54,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/submit" component={Submit} />
+      <Route path="/feedback-form" component={FeedbackForm} />
       <Route path="/about" component={About} />
       <Route path="/help">
         <DashboardLayout>
