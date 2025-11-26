@@ -779,7 +779,7 @@ export default function DonorDashboard() {
                           <Badge variant="secondary" className="text-xs">{issue.reports} reports</Badge>
                         </div>
                       </div>
-                      <Badge className={getSeverityColor(issue.severity)} className="text-xs">
+                      <Badge className={`${getSeverityColor(issue.severity)} text-xs`}>
                         {issue.severity.toUpperCase()}
                       </Badge>
                     </div>
