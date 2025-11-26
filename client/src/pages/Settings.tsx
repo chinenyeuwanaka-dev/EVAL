@@ -4,9 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
+import { useRole, roleDescriptions, type UserRole } from "@/lib/roleContext";
 
 export default function Settings() {
+  const { role, setRole } = useRole();
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [autoAnalysis, setAutoAnalysis] = useState(true);
   const [publicDashboard, setPublicDashboard] = useState(false);
@@ -17,6 +21,92 @@ export default function Settings() {
         <h1 className="text-4xl font-semibold" data-testid="text-page-title">Settings</h1>
         <p className="text-muted-foreground mt-2">Customize how the platform works for you—configure alerts, notifications, and analysis preferences.</p>
       </div>
+
+      <Card className="p-6 border-l-4 border-l-blue-500">
+        <h2 className="text-2xl font-semibold mb-6">User Role & Persona</h2>
+        <p className="text-sm text-muted-foreground mb-4">Select your role to customize navigation and features</p>
+        
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="user-role">Your Role</Label>
+            <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
+              <SelectTrigger id="user-role" data-testid="select-user-role">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="citizen">Citizen</SelectItem>
+                <SelectItem value="senator">Senator</SelectItem>
+                <SelectItem value="councillor">Councillor</SelectItem>
+                <SelectItem value="donor">Donor</SelectItem>
+                <SelectItem value="partner">Partner</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="p-3 bg-muted/50 rounded-lg">
+            <p className="text-sm font-medium mb-2">{roleDescriptions[role as UserRole]?.name}</p>
+            <p className="text-xs text-muted-foreground">{roleDescriptions[role as UserRole]?.description}</p>
+          </div>
+          
+          <div className="pt-2">
+            <p className="text-xs font-medium text-muted-foreground mb-2">Available Dashboards:</p>
+            <div className="flex flex-wrap gap-2">
+              {role === "citizen" && (
+                <>
+                  <Badge variant="secondary">Submit Feedback</Badge>
+                  <Badge variant="secondary">View Proposals</Badge>
+                  <Badge variant="secondary">My Community</Badge>
+                </>
+              )}
+              {role === "senator" && (
+                <>
+                  <Badge variant="secondary">Senator Dashboard</Badge>
+                  <Badge variant="secondary">Insights</Badge>
+                  <Badge variant="secondary">M&E Metrics</Badge>
+                  <Badge variant="secondary">Proposals</Badge>
+                </>
+              )}
+              {role === "councillor" && (
+                <>
+                  <Badge variant="secondary">Issue Board</Badge>
+                  <Badge variant="secondary">Community Issues</Badge>
+                  <Badge variant="secondary">Insights</Badge>
+                </>
+              )}
+              {role === "donor" && (
+                <>
+                  <Badge variant="secondary">Donor Dashboard</Badge>
+                  <Badge variant="secondary">M&E Metrics</Badge>
+                  <Badge variant="secondary">Program Insights</Badge>
+                </>
+              )}
+              {role === "partner" && (
+                <>
+                  <Badge variant="secondary">Partner Hub</Badge>
+                  <Badge variant="secondary">Proposals</Badge>
+                  <Badge variant="secondary">Shared Insights</Badge>
+                  <Badge variant="secondary">M&E Metrics</Badge>
+                </>
+              )}
+              {role === "admin" && (
+                <>
+                  <Badge>Dashboard</Badge>
+                  <Badge>Community Feedback</Badge>
+                  <Badge>M&E Survey</Badge>
+                  <Badge>Proposals</Badge>
+                  <Badge>Councillor Board</Badge>
+                  <Badge>Senator Dashboard</Badge>
+                  <Badge>Donor Dashboard</Badge>
+                  <Badge>Insights</Badge>
+                  <Badge>M&E Metrics</Badge>
+                  <Badge>Feedback Sources</Badge>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
 
       <Card className="p-6">
         <h2 className="text-2xl font-semibold mb-6">General Settings</h2>
