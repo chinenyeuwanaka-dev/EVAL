@@ -10,7 +10,7 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3, Info, FileText } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3, Info, FileText, Kanban } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const mainFunctions = [
@@ -36,6 +36,11 @@ const analyticsItems = [
     title: "Dashboard",
     url: "/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    title: "Councillor Board",
+    url: "/councillor-dashboard",
+    icon: Kanban,
   },
   {
     title: "Insights",
