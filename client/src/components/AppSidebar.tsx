@@ -12,11 +12,11 @@ import {
 } from "@/components/ui/sidebar";
 import { LayoutDashboard, MessageSquare, Lightbulb, Radio, Settings, HelpCircle, Vote, BarChart3, Info, FileText, Kanban, BarChart2, PieChart, TrendingUp, Users } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { useRole } from "@/lib/roleContext";
+import { useRole, type UserRole } from "@/lib/roleContext";
 
 export default function AppSidebar() {
   const [location] = useLocation();
-  const { role } = useRole();
+  const { role, setRole } = useRole();
 
   // Citizen: Submit feedback, view proposals, participate
   const citizenNav = [
@@ -96,11 +96,27 @@ export default function AppSidebar() {
 
   return (
     <Sidebar data-testid="sidebar-main">
-      <SidebarHeader className="p-6">
+      <SidebarHeader className="p-6 space-y-3">
         <h2 className="text-xl font-bold" data-testid="text-app-title">
           EVAL
         </h2>
-        <p className="text-xs text-muted-foreground capitalize">{role === "admin" ? "Administration" : role}</p>
+        
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-muted-foreground">Role</label>
+          <select 
+            value={role}
+            onChange={(e) => setRole(e.target.value as UserRole)}
+            data-testid="select-role-sidebar"
+            className="w-full px-3 py-2 text-sm rounded-md border border-input bg-background hover-elevate active-elevate-2"
+          >
+            <option value="citizen">Citizen</option>
+            <option value="senator">Senator</option>
+            <option value="councillor">Councillor</option>
+            <option value="donor">Donor</option>
+            <option value="partner">Partner</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
