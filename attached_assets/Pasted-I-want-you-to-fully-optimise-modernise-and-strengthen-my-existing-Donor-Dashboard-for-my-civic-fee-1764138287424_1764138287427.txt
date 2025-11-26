@@ -1,0 +1,66 @@
+I want you to fully optimise, modernise, and strengthen my existing Donor Dashboard for my civic feedback & M&E platform.
+Please rebuild the dashboard UI, data logic, and components so it is more robust, consistent, polished, and professional. It should look like a high-quality donor/development partner analytics tool.
+Here is what I need improved:
+✅ 1. Fully upgrade the UI/UX
+• Apply a clean, modern donor-friendly design style (World Bank / UN / Gates Foundation aesthetic).
+• Improve spacing, alignment, typography, visual hierarchy, and card consistency.
+• Add better grouping, sectioning, and subtle dividers.
+• Make all KPI cards uniform, readable, and visually strong.
+• Add loading states, error states, empty states, and fallback values.
+✅ 2. Make KPIs more robust
+• Replace NaN/undefined with safe defaults.
+• Add dynamic formatting (e.g., commas, % signs, short numbers).
+• Add trend indicators (e.g., +12% ↑ or –8% ↓).
+• Add icons or accent visuals per KPI.
+✅ 3. Improve filters & data dependencies
+• Ensure Region, Sector, and Time filters update everything consistently.
+• Add “Apply Filters” and “Reset” logic with clean UX.
+• Prevent dashboard breakage when filters return empty or partial data.
+✅ 4. Strengthen the tabs (Programs, Issues, Trends, Reports)
+• Add clear active/inactive styling.
+• Allow for keyboard navigation and mobile responsiveness.
+• Improve state management so switching tabs does not cause flicker or reset.
+✅ 5. Upgrade analytics & charts
+• Add higher-quality charts (Recharts/Chart.js) for:
+– Program Outcomes vs Targets
+– Sentiment Over Time
+– Issue Volume Over Time
+– Top Issue Types
+• Add tooltips, legends, and smooth transitions.
+• Add handling for missing or minimal data.
+✅ 6. Strengthen the Logframe table
+• Add colored status badges (On Track, At Risk, Off Track).
+• Add percentage progress bars.
+• Add sorting and filtering.
+• Improve readability with zebra-striping and consistent column widths.
+✅ 7. Improve the Alerts & Risks section
+• Add severity colors (green/yellow/orange/red).
+• Add risk categories (Operational, Feedback, Performance, Financial).
+• Add collapsible risk details and recommended actions.
+• Add trend alerts such as “fast-rising negative sentiment.”
+✅ 8. Improve the Reports tab
+• Add buttons for PDF, CSV, and AI Summary.
+• Add a preview showing what’s included in each report.
+• Add sample/mock data so reports always display something.
+• Add loading, success, and failure states.
+✅ 9. Improve performance & code structure
+• Refactor into small, reusable components.
+• Extract KPI logic into helper functions.
+• Add robust error boundaries.
+• Improve data fetching with caching, fallback data, and cleaner hooks.
+✅ 10. Ensure full mobile-responsiveness
+• KPI cards should stack properly.
+• Tables should scroll horizontally without breaking layout.
+• Charts should resize gracefully.
+✅ 11. Add mock donor-level data
+• Populate KPIs with realistic numbers.
+• Populate charts with believable examples.
+• Populate tables with sample indicators and outcomes.
+• Populate alerts with realistic risk messages.
+📌 Deliverables
+• Refactored React components with improved UI/UX
+• Better KPI handling, better charts, robust tables
+• Upgraded layout & design
+• Realistic mock data
+• Better responsiveness
+• Cleaner architecture and error handling
