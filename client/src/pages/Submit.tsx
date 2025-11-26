@@ -119,10 +119,10 @@ export default function Submit() {
       <ScreenReaderAnnouncement message={srMessage} politeness="assertive" />
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 lg:py-8 max-w-3xl">
         <div className="mb-4 sm:mb-6">
-          <Link href="/dashboard">
+          <Link href="/">
             <Button variant="ghost" className="min-h-11" data-testid="button-back">
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
+              Back to Landing Page
             </Button>
           </Link>
         </div>
