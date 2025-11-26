@@ -94,15 +94,15 @@ export default function Landing() {
                 Make informed decisions that truly represent your community's voice.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 animate-fade-in-up animation-delay-400">
-                <Link href="/feedback" className="w-full sm:w-auto">
-                  <Button size="lg" data-testid="button-community-feedback" className="hover-lift w-full sm:w-auto min-h-11">
-                    Community Feedback
+                <Link href="/dashboard" className="w-full sm:w-auto">
+                  <Button size="lg" data-testid="button-get-started" className="hover-lift w-full sm:w-auto min-h-11">
+                    Get Started
                     <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />
                   </Button>
                 </Link>
-                <Link href="/admin-login" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" data-testid="button-admin-access" className="hover-lift w-full sm:w-auto min-h-11">
-                    Admin Access
+                <Link href="/feedback" className="w-full sm:w-auto">
+                  <Button variant="outline" size="lg" data-testid="button-view-feedback" className="hover-lift w-full sm:w-auto min-h-11">
+                    View Feedback
                   </Button>
                 </Link>
               </div>
