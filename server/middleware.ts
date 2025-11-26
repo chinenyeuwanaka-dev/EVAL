@@ -3,21 +3,20 @@ import rateLimit from "express-rate-limit";
 
 // API Key Authentication Middleware
 export const apiKeyAuth = (req: Request, res: Response, next: NextFunction) => {
-  // Skip auth for public endpoints
-  const publicRoutes = ["/api/feedback-sources", "/api/feedback", "/api/analytics/sentiment", "/api/analytics/topics", "/api/analytics/regions", "/api/analytics/dashboard", "/api/indicators", "/api/indicators/history", "/api/metrics"];
-  
-  // Check if path matches any public route (including /api/metrics/:code pattern)
-  const isPublicRoute = publicRoutes.some(route => {
-    if (route === "/api/metrics") {
-      return req.path.startsWith("/api/metrics");
+  // Public GET endpoints don't require authentication
+  if (req.method === "GET") {
+    // All GET requests to analytics and metrics are public
+    if (req.path.startsWith("/api/analytics/") ||
+        req.path.startsWith("/api/indicators") ||
+        req.path.startsWith("/api/metrics/") ||
+        req.path === "/api/feedback-sources" ||
+        req.path === "/api/feedback" ||
+        req.path === "/api/health") {
+      return next();
     }
-    return req.path === route;
-  });
-  
-  if (isPublicRoute && req.method === "GET") {
-    return next();
   }
 
+  // For all other requests, require API key
   const apiKey = req.headers["x-api-key"] as string;
   const validApiKeys = process.env.VALID_API_KEYS?.split(",") || ["demo-key-123"];
 
