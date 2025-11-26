@@ -1,0 +1,124 @@
+Great — thanks to your screenshot, I can now give you a **laser-focused, copy-and-paste prompt** to improve *exactly this donor dashboard UI*.
+
+It will help Replit (or any AI coder) upgrade:
+
+* the layout
+* the KPIs (currently showing NaN / undefined)
+* the styling
+* the responsiveness
+* the data structure
+* the tabs (Programs & Outcomes, Issues, Trends, Reports)
+* the alert sections
+* the overall UX clarity
+
+Here is the **precise prompt** you can use.
+
+---
+
+# ⭐ **Copy & Paste Prompt to Improve This Donor Dashboard**
+
+> I want you to improve and redesign my existing **Donor Dashboard** UI and functionality.
+>
+> Here is what I already have (based on my current layout):
+>
+> * Region, Sector, Time Period filters
+> * KPI cards (Active Programs, People Reached, Satisfaction, Issue Volume, Resolved, Overall Risk)
+> * Tabs: Programs & Outcomes, Issues, Trends, Reports
+> * Program Outcomes vs Targets (Logframe table)
+> * Alerts & Risks section
+>
+> **Please upgrade the entire interface with the following enhancements:**
+>
+> **1. Improve the layout + spacing:**
+>
+> * Make cards consistent in size and spacing
+> * Improve vertical spacing between sections
+> * Add subtle shadows or borders for visual grouping
+> * Use a more modern grid layout for KPIs and tables
+>
+> **2. Fix the KPI cards:**
+>
+> * Add fallback values instead of NaN/undefined
+> * Use formatting (e.g., “12,540” instead of 12540)
+> * Add icons (optional)
+> * Add trend indicators (arrow up/down with % change)
+>
+> **3. Improve the Logframe table:**
+>
+> * Add proper table headings
+> * Add alternating row colors
+> * Add “On Track / At Risk / Off Track” badges with color coding
+> * Make columns sortable
+>
+> **4. Upgrade the “Active Alerts & Risks” section:**
+>
+> * Add risk categories (Operational, Performance, Financial, Community Feedback)
+> * Add severity colors (green/yellow/red)
+> * Add a collapsible “See Details” section
+>
+> **5. Improve the tab system (Programs, Issues, Trends, Reports):**
+>
+> * Add active tab highlight
+> * Improve tab spacing and visual clarity
+> * Add icons or simple indicators
+>
+> **6. Add better charts to the Trends tab:**
+>
+> * Sentiment Over Time (line chart)
+> * Issue Volume Over Time (bar chart)
+> * Top Issue Types (donut or bar chart)
+>
+> **7. Improve the Reports tab:**
+>
+> * Add buttons for:
+>
+>   * Download PDF report
+>   * Export CSV
+>   * Generate AI Summary
+> * Add a preview section showing “What’s included in the report”
+> * Add sample data placeholders
+>
+> **8. Improve responsiveness and mobile view:**
+>
+> * Make the KPI cards stack cleanly
+> * Ensure tables scroll horizontally without breaking layout
+> * Ensure charts resize properly
+>
+> **9. Add placeholder mock data so nothing shows ‘undefined’ or ‘NaN’**
+>
+> * Provide default mock values for every KPI
+> * Provide sample rows for the Logframe table
+> * Provide example alerts
+>
+> **10. Clean up the design:**
+>
+> * Use consistent typography
+> * Improve contrast and readability
+> * Use subtle dividers
+> * Make the entire dashboard feel more polished and donor-friendly
+>
+> Please output:
+>
+> * Updated React components
+> * Updated CSS/Tailwind classes
+> * Improved mock data
+> * Better KPI logic
+> * A cleaner layout structure
+>
+> Treat this as a **full UI/UX improvement** to the exact dashboard I already built.
+
+---
+
+# ⭐ If you'd like, I can also generate:
+
+### ✅ A version of the prompt optimized **only for UI/UX**
+
+### ✅ A version optimized for **React + Tailwind**
+
+### ✅ A version optimized for **Next.js**
+
+### ✅ A version that includes **AI insights panels**
+
+### ✅ A version that includes **donor storytelling + report narratives**
+
+Just tell me what you prefer.
