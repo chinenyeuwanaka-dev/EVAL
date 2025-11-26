@@ -220,6 +220,17 @@ export default function DonorDashboard() {
     }
   };
 
+  // Aggregate issues by type for chart
+  const issuesByType = issues.reduce((acc: Record<string, number>, issue) => {
+    acc[issue.type] = (acc[issue.type] || 0) + issue.reports;
+    return acc;
+  }, {});
+
+  const issuesChartData = Object.entries(issuesByType).map(([type, reports]) => ({
+    type: type.charAt(0).toUpperCase() + type.slice(1),
+    reports,
+  }));
+
   const isLoading = summaryLoading;
 
   if (isLoading) {
@@ -445,7 +456,7 @@ export default function DonorDashboard() {
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={issues}>
+                <BarChart data={issuesChartData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="type" />
                   <YAxis />
