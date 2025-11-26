@@ -1,11 +1,13 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Link } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
+import { Home } from "lucide-react";
 import GuidedTour from "@/components/GuidedTour";
 import SkipToContent from "@/components/SkipToContent";
 import Landing from "@/pages/Landing";
@@ -37,7 +39,14 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
         <AppSidebar />
         <div className="flex flex-col flex-1 min-w-0">
           <header className="flex items-center justify-between p-2 sm:p-3 lg:p-4 border-b" role="banner">
-            <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" className="min-h-11 min-w-11" />
+            <div className="flex items-center gap-2">
+              <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" className="min-h-11 min-w-11" />
+              <Link href="/">
+                <Button variant="ghost" size="icon" data-testid="button-back-to-landing" aria-label="Back to landing page" className="min-h-11 min-w-11">
+                  <Home className="w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
             <ThemeToggle />
           </header>
           <main id="main-content" className="flex-1 overflow-auto" tabIndex={-1}>
