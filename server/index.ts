@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cors from "cors";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { apiKeyAuth, rateLimiter, corsOptions, validateContentType, errorHandler } from "./middleware";
 
 const app = express();
 
@@ -9,12 +11,20 @@ declare module 'http' {
     rawBody: unknown
   }
 }
+
+// Middleware
+app.use(cors(corsOptions));
+app.use(rateLimiter);
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;
   }
 }));
 app.use(express.urlencoded({ extended: false }));
+app.use(validateContentType);
+
+// API Key Authentication (for write operations)
+app.use("/api/", apiKeyAuth);
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -49,13 +59,8 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-    throw err;
-  });
+  // Error handling
+  app.use(errorHandler);
 
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route

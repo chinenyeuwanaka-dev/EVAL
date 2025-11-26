@@ -1,6 +1,9 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { feedbackService } from "./services/feedback-service";
+import { proposalService } from "./services/proposal-service";
+import { metricsService } from "./services/metrics-service";
 import { analyzeFeedback } from "./sentiment-analyzer";
 import { summarizeDiscussion, groupSimilarArguments } from "./discussion-summarizer";
 import { 
@@ -16,8 +19,19 @@ import {
   type IndicatorFilters
 } from "@shared/schema";
 import { z } from "zod";
+import { swaggerSpec } from "./swagger";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Swagger/OpenAPI Documentation
+  app.get("/api-docs", (_req, res) => {
+    res.json(swaggerSpec);
+  });
+
+  // Health Check
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
   // Feedback Sources
   app.get("/api/feedback-sources", async (req, res) => {
     try {
@@ -92,39 +106,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/feedback", async (req, res) => {
     try {
       const validatedData = insertFeedbackSchema.parse(req.body);
-      
-      // Create feedback
-      const newFeedback = await storage.createFeedback(validatedData);
-      
-      // Analyze with AI in background (don't block response)
-      analyzeFeedback(newFeedback.content)
-        .then(async (analysis) => {
-          await storage.updateFeedbackAnalysis(
-            newFeedback.id,
-            analysis.sentiment,
-            analysis.sentimentScore,
-            analysis.topics,
-            analysis.intent
-          );
-          await storage.markFeedbackProcessed(newFeedback.id);
-          
-          // Create insight record
-          await storage.createInsight({
-            feedbackId: newFeedback.id,
-            insightType: "sentiment",
-            insightData: {
-              sentiment: analysis.sentiment,
-              score: analysis.sentimentScore,
-              topics: analysis.topics,
-              summary: analysis.summary,
-            },
-            confidence: 85,
-          });
-        })
-        .catch((error) => {
-          console.error("Error analyzing feedback:", error);
-        });
-      
+      const newFeedback = await feedbackService.createFeedback(validatedData);
       res.status(201).json(newFeedback);
     } catch (error) {
       if (error instanceof z.ZodError) {
