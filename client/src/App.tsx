@@ -18,6 +18,7 @@ import Dashboard from "@/pages/Dashboard";
 import Submit from "@/pages/Submit";
 import About from "@/pages/About";
 import Help from "@/pages/Help";
+import YourVoiceMatters from "@/pages/YourVoiceMatters";
 import Feedback from "@/pages/Feedback";
 import Insights from "@/pages/Insights";
 import Sources from "@/pages/Sources";
@@ -68,6 +69,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/your-voice-matters" component={YourVoiceMatters} />
       <Route path="/submit" component={Submit} />
       <Route path="/feedback-form">
         <DashboardLayout>

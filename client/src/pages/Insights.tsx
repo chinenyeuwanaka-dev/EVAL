@@ -106,27 +106,27 @@ export default function Insights() {
     {
       metric: meMetrics.feedbackVolume,
       icon: TrendingUp,
-      color: "default" as const,
+      color: "default",
     },
     {
       metric: meMetrics.actionableRate,
       icon: Lightbulb,
-      color: "default" as const,
+      color: "default",
     },
     {
       metric: meMetrics.avgResponseTime,
       icon: TrendingUp,
-      color: "secondary" as const,
+      color: "secondary",
     },
     {
       metric: meMetrics.slaComplianceRate,
       icon: meMetrics.slaComplianceRate.value >= 80 ? TrendingUp : TrendingDown,
-      color: (meMetrics.slaComplianceRate.value >= 80 ? "default" : "destructive") as const,
+      color: meMetrics.slaComplianceRate.value >= 80 ? "default" : "destructive",
     },
     {
       metric: meMetrics.qualityScore,
       icon: meMetrics.qualityScore.value >= 70 ? TrendingUp : AlertTriangle,
-      color: (meMetrics.qualityScore.value >= 70 ? "default" : "destructive") as const,
+      color: meMetrics.qualityScore.value >= 70 ? "default" : "destructive",
     },
   ] : [];
 
