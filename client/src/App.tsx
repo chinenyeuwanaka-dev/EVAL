@@ -28,6 +28,7 @@ import MetricDetail from "@/pages/MetricDetail";
 import FeedbackForm from "@/pages/FeedbackForm";
 import CouncillorDashboard from "@/pages/CouncillorDashboard";
 import SenatorDashboard from "@/pages/SenatorDashboard";
+import DonorDashboard from "@/pages/DonorDashboard";
 import NotFound from "@/pages/not-found";
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -131,6 +132,11 @@ function Router() {
       <Route path="/senator-dashboard">
         <DashboardLayout>
           <SenatorDashboard />
+        </DashboardLayout>
+      </Route>
+      <Route path="/donor-dashboard">
+        <DashboardLayout>
+          <DonorDashboard />
         </DashboardLayout>
       </Route>
       <Route component={NotFound} />

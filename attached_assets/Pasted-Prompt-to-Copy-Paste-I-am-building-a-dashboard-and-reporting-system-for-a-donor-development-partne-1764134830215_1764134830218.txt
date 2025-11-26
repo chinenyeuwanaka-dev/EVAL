@@ -1,0 +1,42 @@
+Prompt to Copy–Paste
+I am building a dashboard and reporting system for a donor / development partner / NGO on top of my civic feedback and M&E platform.
+Please generate a full implementation (frontend + backend) for a Donor Dashboard with reports. Use React for the frontend and Node/Express for the backend.
+Dashboard requirements:
+Add global filters at the top for: Country/Region, Program/Project, Sector (Health, Education, Water, etc.), and Time Period (Last 30 days, Quarter, Year, Custom).
+Show KPI cards with:
+Active programs
+Estimated people reached
+Citizen satisfaction score
+Issue volume in the selected period
+% of issues resolved
+Overall risk level (Low / Medium / High) based on unresolved severe and negative issues.
+Add charts showing:
+Program outcomes vs targets (bar or line chart)
+Sentiment over time for issues linked to donor-funded programs
+Top issue types (e.g. water, power, health) as a bar or donut chart.
+Add tables showing:
+A logframe-style indicator table with: Program, indicator name, target, actual, and status (On track / At risk / Off track)
+A table of top issues linked to donor programs with: issue type, program, number of reports, severity, and % resolved.
+Add a simple geographic or regional view (map or grid) that shows where issues are concentrated and allows clicking a region to see related programs and stats.
+Include a right-hand panel for alerts and risks, for example:
+Programs with high negative sentiment
+Programs with many unresolved severe issues
+Create a Reports section with buttons that call backend endpoints to:
+Download a PDF donor report
+Export CSV of raw issues + M&E data
+Generate an AI-written executive summary (overview, key improvements, key risks, top issues, recommended actions).
+Backend requirements:
+Create Express routes under /api/donor such as:
+GET /api/donor/summary
+GET /api/donor/issues
+GET /api/donor/outcomes
+POST /api/donor/report-pdf
+POST /api/donor/export-csv
+POST /api/donor/ai-summary (return mock AI summary data for now).
+Return clean JSON responses that are easy for AI agents to use.
+Include sample/mock data so the dashboard works immediately.
+Code expectations:
+Use a clean, modern, mobile-responsive layout.
+Organize React components in a donorDashboard folder.
+Organize Express code with routes, controllers, and services.
+Add comments explaining where I can plug in real data, real AI, and real PDF generation later.

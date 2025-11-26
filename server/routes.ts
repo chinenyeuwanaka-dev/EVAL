@@ -738,6 +738,139 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Donor Dashboard Routes
+  app.get("/api/donor/summary", async (req, res) => {
+    try {
+      const { region, sector } = req.query;
+      
+      // Mock data - in production, query actual database
+      const activePrograms = Math.floor(Math.random() * 10) + 5;
+      const peopleReached = Math.floor(Math.random() * 50000) + 10000;
+      const satisfactionScore = Math.floor(Math.random() * 30) + 60;
+      const issueVolume = Math.floor(Math.random() * 100) + 20;
+      const resolvedPercentage = Math.floor(Math.random() * 50) + 30;
+      const riskLevel = Math.random() > 0.5 ? "high" : Math.random() > 0.5 ? "medium" : "low";
+      
+      res.json({
+        activePrograms,
+        peopleReached,
+        satisfactionScore,
+        issueVolume,
+        resolvedPercentage,
+        riskLevel,
+      });
+    } catch (error) {
+      console.error("Error fetching donor summary:", error);
+      res.status(500).json({ error: "Failed to fetch donor summary" });
+    }
+  });
+
+  app.get("/api/donor/issues", async (req, res) => {
+    try {
+      // Mock issues data - in production, query actual database
+      const mockIssues = [
+        { id: 1, programId: 1, program: "Health Initiative", type: "health", description: "Supply shortage", region: "Lagos", severity: "high", resolved: false, reports: 45, sentiment: "negative", resolvedPercentage: 20 },
+        { id: 2, programId: 2, program: "Water Program", type: "water", description: "Well maintenance", region: "Kano", severity: "critical", resolved: false, reports: 78, sentiment: "negative", resolvedPercentage: 10 },
+      ];
+      res.json(mockIssues);
+    } catch (error) {
+      console.error("Error fetching donor issues:", error);
+      res.status(500).json({ error: "Failed to fetch donor issues" });
+    }
+  });
+
+  app.get("/api/donor/outcomes", async (req, res) => {
+    try {
+      // Mock outcomes data
+      const mockOutcomes = [
+        { programId: 1, program: "Health Initiative", name: "Patients served", target: 5000, actual: 4800, status: "on-track", variance: -200, percentageOfTarget: 96 },
+        { programId: 2, program: "Water Program", name: "Wells constructed", target: 20, actual: 15, status: "at-risk", variance: -5, percentageOfTarget: 75 },
+      ];
+      res.json(mockOutcomes);
+    } catch (error) {
+      console.error("Error fetching donor outcomes:", error);
+      res.status(500).json({ error: "Failed to fetch donor outcomes" });
+    }
+  });
+
+  app.get("/api/donor/sentiment-trend", async (req, res) => {
+    try {
+      const trend = [
+        { month: "Jan", positive: 20, neutral: 30, negative: 50 },
+        { month: "Feb", positive: 25, neutral: 35, negative: 40 },
+        { month: "Mar", positive: 35, neutral: 30, negative: 35 },
+        { month: "Apr", positive: 40, neutral: 25, negative: 35 },
+      ];
+      res.json(trend);
+    } catch (error) {
+      console.error("Error fetching sentiment trend:", error);
+      res.status(500).json({ error: "Failed to fetch sentiment trend" });
+    }
+  });
+
+  app.get("/api/donor/alerts", async (req, res) => {
+    try {
+      const alerts = [
+        { type: "sentiment", level: "high", message: "Water Program has 15 unresolved critical issues", programId: 2, programName: "Water Access Initiative" },
+        { type: "indicator", level: "high", message: "Education Program has 2 off-track indicators", programId: 3, programName: "Education Support" },
+      ];
+      res.json(alerts);
+    } catch (error) {
+      console.error("Error fetching donor alerts:", error);
+      res.status(500).json({ error: "Failed to fetch donor alerts" });
+    }
+  });
+
+  app.post("/api/donor/report-pdf", async (req, res) => {
+    try {
+      // Mock PDF - in production, use pdf generation library
+      const pdfContent = "Mock PDF Report Generated";
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", 'attachment; filename="donor-report.pdf"');
+      res.send(Buffer.from(pdfContent));
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ error: "Failed to generate PDF" });
+    }
+  });
+
+  app.post("/api/donor/export-csv", async (req, res) => {
+    try {
+      const { dataType } = req.body;
+      let csv = "";
+      
+      if (dataType === "issues") {
+        csv = "Issue,Program,Type,Region,Severity,Reports,Resolved\nSupply shortage,Health Initiative,health,Lagos,high,45,No\n";
+      } else if (dataType === "indicators") {
+        csv = "Program,Indicator,Target,Actual,Status\nHealth Initiative,Patients served,5000,4800,On Track\n";
+      }
+      
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", 'attachment; filename="export.csv"');
+      res.send(csv);
+    } catch (error) {
+      console.error("Error exporting CSV:", error);
+      res.status(500).json({ error: "Failed to export CSV" });
+    }
+  });
+
+  app.post("/api/donor/ai-summary", async (req, res) => {
+    try {
+      // Mock AI summary - in production, call OpenAI API
+      res.json({
+        overview: "Donor programs are showing positive progress with 4 active initiatives. Overall satisfaction at 65%, with improvements in health and education sectors.",
+        keyImprovements: ["Health outcomes exceeded targets by 5%", "Education enrollment increased 20% YoY"],
+        keyRisks: ["Water program behind schedule (75% of target)", "Unresolved issues in Kano region"],
+        topIssues: ["Well maintenance (78 reports)", "Supply shortage (45 reports)"],
+        recommendedActions: ["Allocate additional resources to water projects", "Strengthen supply chain"],
+        generatedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error("Error generating AI summary:", error);
+      res.status(500).json({ error: "Failed to generate AI summary" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
