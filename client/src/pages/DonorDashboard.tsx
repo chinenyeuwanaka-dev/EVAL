@@ -66,8 +66,8 @@ interface Alert {
 
 export default function DonorDashboard() {
   const { toast } = useToast();
-  const [region, setRegion] = useState<string>("");
-  const [sector, setSector] = useState<string>("");
+  const [region, setRegion] = useState<string>("all");
+  const [sector, setSector] = useState<string>("all");
   const [period, setPeriod] = useState("30days");
 
   // Fetch summary data
@@ -75,8 +75,8 @@ export default function DonorDashboard() {
     queryKey: ["/api/donor/summary", { region, sector }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (region) params.append("region", region);
-      if (sector) params.append("sector", sector);
+      if (region && region !== "all") params.append("region", region);
+      if (sector && sector !== "all") params.append("sector", sector);
       const response = await fetch(`/api/donor/summary?${params}`);
       if (!response.ok) throw new Error("Failed to fetch summary");
       return response.json();
@@ -88,8 +88,8 @@ export default function DonorDashboard() {
     queryKey: ["/api/donor/issues", { region, sector }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (region) params.append("region", region);
-      if (sector) params.append("sector", sector);
+      if (region && region !== "all") params.append("region", region);
+      if (sector && sector !== "all") params.append("sector", sector);
       params.append("limit", "10");
       const response = await fetch(`/api/donor/issues?${params}`);
       if (!response.ok) throw new Error("Failed to fetch issues");
@@ -102,7 +102,7 @@ export default function DonorDashboard() {
     queryKey: ["/api/donor/outcomes", { sector }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (sector) params.append("sector", sector);
+      if (sector && sector !== "all") params.append("sector", sector);
       const response = await fetch(`/api/donor/outcomes?${params}`);
       if (!response.ok) throw new Error("Failed to fetch outcomes");
       return response.json();
@@ -254,7 +254,7 @@ export default function DonorDashboard() {
                   <SelectValue placeholder="All regions" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All regions</SelectItem>
+                  <SelectItem value="all">All regions</SelectItem>
                   <SelectItem value="Lagos">Lagos</SelectItem>
                   <SelectItem value="Kano">Kano</SelectItem>
                   <SelectItem value="Katsina">Katsina</SelectItem>
@@ -270,7 +270,7 @@ export default function DonorDashboard() {
                   <SelectValue placeholder="All sectors" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All sectors</SelectItem>
+                  <SelectItem value="all">All sectors</SelectItem>
                   <SelectItem value="health">Health</SelectItem>
                   <SelectItem value="water">Water</SelectItem>
                   <SelectItem value="education">Education</SelectItem>
@@ -298,8 +298,8 @@ export default function DonorDashboard() {
               <Button
                 variant="outline"
                 onClick={() => {
-                  setRegion("");
-                  setSector("");
+                  setRegion("all");
+                  setSector("all");
                 }}
                 data-testid="button-reset-filters"
               >
