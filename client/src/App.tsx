@@ -27,6 +27,7 @@ import MEMetrics from "@/pages/MEMetrics";
 import MetricDetail from "@/pages/MetricDetail";
 import FeedbackForm from "@/pages/FeedbackForm";
 import CouncillorDashboard from "@/pages/CouncillorDashboard";
+import SenatorDashboard from "@/pages/SenatorDashboard";
 import NotFound from "@/pages/not-found";
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -125,6 +126,11 @@ function Router() {
       <Route path="/councillor-dashboard">
         <DashboardLayout>
           <CouncillorDashboard />
+        </DashboardLayout>
+      </Route>
+      <Route path="/senator-dashboard">
+        <DashboardLayout>
+          <SenatorDashboard />
         </DashboardLayout>
       </Route>
       <Route component={NotFound} />
