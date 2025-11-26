@@ -194,7 +194,7 @@ export default function Insights() {
             {metricCards.map((card, idx) => {
               const Icon = card.icon;
               return (
-                <Link key={idx} href={`/metrics/${card.metric.code}`}>
+                <Link key={idx} to={`/metrics/${card.metric.code}`}>
                   <Card className="p-4 sm:p-6 hover-elevate cursor-pointer" data-testid={`card-metric-${card.metric.code}`}>
                     <div className="flex items-start justify-between mb-2 sm:mb-3">
                       <Badge variant={card.color} data-testid={`badge-metric-code-${idx}`} className="text-xs">
