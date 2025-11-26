@@ -4,11 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 import { ArrowRight, Zap, MessageSquare, Users, TrendingUp, Heart, Shield, Lightbulb } from "lucide-react";
 
-import womanPortrait from "@assets/generated_images/young_african_woman_portrait.png";
-import manPortrait from "@assets/generated_images/confident_african_man_portrait.png";
-import groupPhoto from "@assets/generated_images/diverse_community_group_photo.png";
-import elderlyWoman from "@assets/generated_images/wise_elderly_african_woman.png";
-import girlSpeaking from "@assets/generated_images/young_girl_speaking_passionately.png";
+import southAsianWoman from "@assets/generated_images/south_asian_woman_portrait.png";
+import eastAsianMan from "@assets/generated_images/east_asian_man_portrait.png";
+import groupPhoto from "@assets/generated_images/diverse_multicultural_group.png";
+import middleEasternWoman from "@assets/generated_images/middle_eastern_woman_portrait.png";
+import latinaWoman from "@assets/generated_images/latina_woman_portrait.png";
 
 export default function YourVoiceMatters() {
   return (
@@ -120,11 +120,11 @@ export default function YourVoiceMatters() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             {[
-              { image: womanPortrait, name: "Amara", role: "Health Advocate", feedback: "My feedback led to improved clinic services" },
-              { image: manPortrait, name: "Chukwu", role: "Youth Leader", feedback: "We're creating real change for young people" },
-              { image: girlSpeaking, name: "Zara", role: "Student Activist", feedback: "My voice inspired school improvements" },
-              { image: elderlyWoman, name: "Mama Grace", role: "Community Elder", feedback: "Honored to guide future decisions" },
-              { image: womanPortrait, name: "Chioma", role: "Farmer", feedback: "Agriculture programs now reflect our needs" },
+              { image: southAsianWoman, name: "Priya", role: "Health Advocate", feedback: "My feedback led to improved clinic services" },
+              { image: eastAsianMan, name: "Wei", role: "Youth Leader", feedback: "We're creating real change for young people" },
+              { image: latinaWoman, name: "Sofia", role: "Student Activist", feedback: "My voice inspired school improvements" },
+              { image: middleEasternWoman, name: "Amira", role: "Community Elder", feedback: "Honored to guide future decisions" },
+              { image: southAsianWoman, name: "Neha", role: "Entrepreneur", feedback: "Business programs now reflect our needs" },
             ].map((person, idx) => (
               <div key={idx} className="group cursor-pointer">
                 <div className="relative h-56 rounded-xl overflow-hidden mb-4 shadow-lg">
