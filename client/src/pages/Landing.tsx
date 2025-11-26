@@ -1,14 +1,43 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquare, BarChart3, Users, Zap, CheckCircle, ArrowRight, Target, TrendingUp, Vote } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { MessageSquare, BarChart3, Users, Zap, CheckCircle, ArrowRight, Target, TrendingUp, Vote, Mail } from "lucide-react";
 import { Link } from "wouter";
+import { useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useToast } from "@/hooks/use-toast";
 import heroImage from "@assets/generated_images/Community_engagement_town_hall_19eef7aa.png";
 import dashboardImage from "@assets/generated_images/Analytics_dashboard_interface_6c840692.png";
 import smsImage from "@assets/generated_images/Person_sending_SMS_feedback_ba573d0f.png";
 
 export default function Landing() {
+  const { toast } = useToast();
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({
+        title: "Error",
+        description: "Please enter your email address",
+        variant: "destructive",
+      });
+      return;
+    }
+    setIsSubmitting(true);
+    // Simulate form submission
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setEmail("");
+      toast({
+        title: "Success",
+        description: "Thank you for signing up! Check your email for next steps.",
+      });
+    }, 500);
+  };
+
   const fundamentals = [
     {
       icon: MessageSquare,
@@ -343,6 +372,51 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-primary/5 via-background to-primary/10" aria-labelledby="signup-heading">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 id="signup-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4 animate-fade-in-up" data-testid="text-signup-title">
+              Stay Updated with EVAL
+            </h2>
+            <p className="text-base sm:text-lg text-muted-foreground mb-8 sm:mb-10 animate-fade-in-up animation-delay-200 px-4">
+              Get the latest updates on community feedback, insights, and democratic participation tools
+            </p>
+          </div>
+
+          <Card className="border-2 hover-elevate animate-fade-in-up animation-delay-300">
+            <CardContent className="p-6 sm:p-8">
+              <form onSubmit={handleSignUp} className="space-y-4">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="flex-1 flex items-center gap-2 px-4 py-3 rounded-lg border bg-background">
+                    <Mail className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    <Input
+                      type="email"
+                      placeholder="Enter your email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="border-0 focus-visible:ring-0 p-0"
+                      data-testid="input-signup-email"
+                    />
+                  </div>
+                  <Button 
+                    type="submit" 
+                    size="lg" 
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto min-h-11 hover-lift"
+                    data-testid="button-signup"
+                  >
+                    {isSubmitting ? "Signing up..." : "Sign Up"}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground text-center">
+                  We respect your privacy. Unsubscribe at any time.
+                </p>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
       <section className="py-12 sm:py-16 lg:py-24 bg-primary text-primary-foreground relative overflow-hidden animate-fade-in">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-primary/80 animate-gradient"></div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
@@ -352,7 +426,7 @@ export default function Landing() {
           <p className="text-base sm:text-lg lg:text-xl mb-6 sm:mb-8 opacity-90 animate-fade-in-up animation-delay-200 px-4">
             Join forward-thinking civic organizations using AI to understand their communities better.
           </p>
-          <Link href="/submit" className="inline-block w-full sm:w-auto">
+          <Link href="/dashboard" className="inline-block w-full sm:w-auto">
             <Button size="lg" variant="secondary" data-testid="button-cta" className="animate-fade-in-up animation-delay-400 hover-lift w-full sm:w-auto min-h-11">
               Get Started
               <ArrowRight className="w-4 h-4 ml-2 animate-arrow" />

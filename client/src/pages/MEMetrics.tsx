@@ -239,6 +239,65 @@ export default function MEMetrics() {
     );
   }
 
+  // Hero section with images
+  const heroContent = (
+    <div className="space-y-6 mb-8" data-testid="section-me-hero">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <Card className="overflow-hidden hover-elevate">
+          <div className="h-48 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 relative">
+            <img 
+              src={communityImage} 
+              alt="Community engagement" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <CardContent className="p-4">
+            <h3 className="font-semibold text-lg mb-2">Community Voices</h3>
+            <p className="text-sm text-muted-foreground">Listen and understand what matters most to your community</p>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden hover-elevate">
+          <div className="h-48 bg-gradient-to-br from-green-500/20 to-emerald-500/20 relative">
+            <img 
+              src={dashboardImage} 
+              alt="Analytics dashboard" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <CardContent className="p-4">
+            <h3 className="font-semibold text-lg mb-2">Real-Time Analytics</h3>
+            <p className="text-sm text-muted-foreground">Track engagement and measure impact with live dashboards</p>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden hover-elevate">
+          <div className="h-48 bg-gradient-to-br from-purple-500/20 to-pink-500/20 relative">
+            <img 
+              src={feedbackImage} 
+              alt="Community feedback" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <CardContent className="p-4">
+            <h3 className="font-semibold text-lg mb-2">Actionable Insights</h3>
+            <p className="text-sm text-muted-foreground">Convert feedback into data-driven decisions for change</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
+        <CardContent className="p-6 sm:p-8">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3">Your Voice Matters</h2>
+          <p className="text-muted-foreground mb-4">
+            Monitoring & Evaluation metrics help us understand the impact of your participation and ensure we're serving your community effectively. 
+            Track how community voices are being heard and transformed into real action.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   const metricsData = [
     {
       title: "Community Voices Heard",
