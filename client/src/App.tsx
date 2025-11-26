@@ -5,9 +5,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { JSONLDHead } from "@/components/JSONLDHead";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Home } from "lucide-react";
+import { getPlatformSchemas } from "@/lib/jsonld-helpers";
 import GuidedTour from "@/components/GuidedTour";
 import SkipToContent from "@/components/SkipToContent";
 import Landing from "@/pages/Landing";
@@ -128,6 +130,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <JSONLDHead schemas={getPlatformSchemas()} />
         <Router />
         <GuidedTour />
         <Toaster />
