@@ -63,7 +63,11 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/submit" component={Submit} />
-      <Route path="/feedback-form" component={FeedbackForm} />
+      <Route path="/feedback-form">
+        <DashboardLayout>
+          <FeedbackForm />
+        </DashboardLayout>
+      </Route>
       <Route path="/about" component={About} />
       <Route path="/help">
         <DashboardLayout>
