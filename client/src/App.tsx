@@ -12,6 +12,7 @@ import { Home } from "lucide-react";
 import { getPlatformSchemas } from "@/lib/jsonld-helpers";
 import GuidedTour from "@/components/GuidedTour";
 import SkipToContent from "@/components/SkipToContent";
+import { RoleProvider } from "@/lib/roleContext";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import Submit from "@/pages/Submit";
@@ -148,10 +149,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <JSONLDHead schemas={getPlatformSchemas()} />
-        <Router />
-        <GuidedTour />
-        <Toaster />
+        <RoleProvider>
+          <JSONLDHead schemas={getPlatformSchemas()} />
+          <Router />
+          <GuidedTour />
+          <Toaster />
+        </RoleProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
